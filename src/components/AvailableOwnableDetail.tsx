@@ -74,12 +74,9 @@ export default function AvailableOwnableDetail({
               isHubAvailable={false}
               isClosable={false}
               isClosed={false}
-              isLockable={false}
-              isLocked={false}
               onDelete={onDelete}
               onCloseOwnable={() => {}}
               onTransfer={() => {}}
-              onLock={() => {}}
               onRestore={onRestore}
             />
           ) : null}

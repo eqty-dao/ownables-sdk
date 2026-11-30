@@ -326,7 +326,6 @@ function configureBaseServices(storage = createStorage()) {
       hasAttachments: false,
       isClosable: false,
       isConsumable: false,
-      isLockable: false,
     })),
     importFromHub: vi.fn().mockResolvedValue(importedPackage),
   };
@@ -457,7 +456,6 @@ describe("main-list discovery verifier", () => {
         isClosable: true,
         isConsumable: false,
         isConsumer: false,
-        isLockable: false,
         isTransferable: false,
         versions: [],
       },
@@ -475,7 +473,6 @@ describe("main-list discovery verifier", () => {
         isClosable: false,
         isConsumable: false,
         isConsumer: false,
-        isLockable: false,
         isTransferable: false,
         versions: [],
       },

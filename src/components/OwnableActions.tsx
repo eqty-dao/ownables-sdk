@@ -11,15 +11,12 @@ interface OwnableActionsProps {
   isHubAvailable?: boolean;
   isClosable: boolean;
   isClosed: boolean;
-  isLockable: boolean;
-  isLocked: boolean;
   onArchive?: () => void;
   onCloseOwnable?: () => void;
   onRestore?: () => void;
   onDelete: () => void;
   onTransfer: (address: string) => void;
   onExport?: () => void;
-  onLock: () => void;
 }
 
 export default function OwnableActions(props: OwnableActionsProps) {
@@ -35,9 +32,6 @@ export default function OwnableActions(props: OwnableActionsProps) {
     isHubAvailable = true,
     isClosable,
     isClosed,
-    isLockable,
-    isLocked,
-    onLock,
   } =
     props;
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
@@ -80,11 +74,6 @@ export default function OwnableActions(props: OwnableActionsProps) {
             >
               Transfer
             </MenuItem>
-            {isLockable && !isLocked && (
-              <MenuItem onClick={() => { close(); onLock(); }}>
-                Lock
-              </MenuItem>
-            )}
             {isClosable && !isClosed && onCloseOwnable ? (
               <MenuItem onClick={() => { close(); onCloseOwnable(); }}>
                 Close

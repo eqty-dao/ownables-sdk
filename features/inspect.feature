@@ -9,7 +9,6 @@ Feature: Inspect
     When I click button "More information"
     Then the page contains text "Signed by:"
     And the page contains text "Media type:"
-    And the page does not contain button "Unlock"
 
   @requires-hub @story-16
   Scenario: Verify the anchors of a locally issued Robot
