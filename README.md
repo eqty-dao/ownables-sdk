@@ -37,6 +37,8 @@ In the project directory, you can run:
 Runs the app in the development mode. Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
 The page will reload if you make edits. You will also see any lint errors in the console.
 
+If filesystem events are unavailable in a worktree or sandbox, use `VITE_USE_POLLING=1 yarn start` to enable file polling.
+
 ### `yarn test:e2e`
 
 Runs all Cucumber-based end-to-end tests against the shared local E2E stack.

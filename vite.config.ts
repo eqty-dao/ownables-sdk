@@ -21,6 +21,7 @@ export default defineConfig({
       deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/.letsrunit/**']
     },
     watch: {
+      usePolling: process.env.VITE_USE_POLLING === "1",
       ignored: ["**/.letsrunit/**"],
     }
   },
