@@ -57,6 +57,13 @@ const changed = paths.filter((path) => {
   if (path === 'src/components/IssueOwnablePanel.tsx') {
     original = original.replace('"inline-flex flex-1 items-center', '"inline-flex w-full flex-1 items-center');
   }
+  // Approved follow-up: use the standard transparent chip for the Testnet label.
+  if (path === 'src/components/AppToolbar.tsx') {
+    original = original.replace(
+      '<Tag color="warning" value="Testnet" className={toolbarTagClass} />',
+      '<Chip variant="tertiary" className="hidden text-white lg:inline-flex">\n                Testnet\n              </Chip>',
+    );
+  }
   const before = normalize(original, path);
   const after = normalize(readFileSync(path, 'utf8'), path);
   return before !== after;

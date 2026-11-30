@@ -1,4 +1,5 @@
 import { Alert, IconButton, Tag } from "@/components/ui";
+import { Chip } from "@heroui/react/chip";
 import logo from "@/assets/logo.svg";
 import { Menu as MenuIcon, TriangleAlert as WarningIcon } from "lucide-react";
 import { cva } from "class-variance-authority";
@@ -59,7 +60,9 @@ export default function AppToolbar({
           />
           <div className="flex items-center gap-2">
             {isConnected && chainId === BASE_SEPOLIA_CHAIN_ID && (
-              <Tag color="warning" value="Testnet" className={toolbarTagClass} />
+              <Chip variant="tertiary" className="hidden text-white lg:inline-flex">
+                Testnet
+              </Chip>
             )}
             {isHubAvailable === false && (
               <Tag
