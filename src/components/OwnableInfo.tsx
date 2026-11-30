@@ -151,14 +151,14 @@ export default function OwnableInfo(props: OwnableInfoProps) {
                 </Tooltip>
               )}
             </div>
-            <h2 className="text-xl font-bold text-slate-900 dark:text-white">{metadata?.name}</h2>
+            <h2 className="text-xl font-bold text-foreground dark:text-white">{metadata?.name}</h2>
             {metadata?.description && (
-              <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">{metadata.description}</p>
+              <p className="mt-0.5 text-sm text-muted dark:text-muted">{metadata.description}</p>
             )}
           </div>
           <DialogClose
             aria-label="Close"
-            className={cn("ml-4 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-transparent p-0 text-slate-500 transition-colors hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-[#2a2a2a]")}
+            className={cn("ml-4 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-transparent p-0 text-muted transition-colors hover:bg-surface-secondary dark:text-muted dark:hover:bg-surface-secondary")}
           />
         </div>
 
@@ -170,7 +170,7 @@ export default function OwnableInfo(props: OwnableInfoProps) {
             </Alert>
           )}
           {timeline.length === 0 ? (
-            <p className="text-sm text-slate-500 dark:text-slate-400">
+            <p className="text-sm text-muted dark:text-muted">
               This is a static ownable. It does not contain any events.
             </p>
           ) : (

@@ -139,7 +139,7 @@ export default function CreateOwnableDialog({
           />
 
           <Box className="flex flex-col gap-1">
-            <span className="text-sm font-medium text-slate-800 dark:text-slate-200">
+            <span className="text-sm font-medium text-foreground dark:text-foreground">
               Thumbnail
             </span>
             <FileInput

@@ -49,10 +49,10 @@ export default function WalletConnectControls({ children }: PropsWithChildren) {
 
         return (
           <>
-            <p className="cursor-pointer text-xs text-slate-500 dark:text-slate-400" onClick={openChainModal}>
+            <p className="cursor-pointer text-xs text-muted dark:text-muted" onClick={openChainModal}>
               {chain?.name || 'Network'} address <CachedIcon className="inline h-3 w-3" />
             </p>
-            <p className="cursor-pointer text-sm font-semibold text-slate-900 dark:text-slate-100" onClick={openAccountModal}>
+            <p className="cursor-pointer text-sm font-semibold text-foreground dark:text-foreground" onClick={openAccountModal}>
               {account?.displayName} <InfoOutlineIcon className="inline h-3.5 w-3.5" />
             </p>
             {children}

@@ -84,11 +84,11 @@ export default function AnchorAllowanceDialog({
       <DialogHeader title="Anchor allowance" closeAriaLabel="Close Anchor allowance" />
       <DialogContent className="pt-0">
         <div className="flex flex-col gap-4">
-          <div className="rounded-xl border border-black/10 bg-slate-50 p-4 dark:border-[#333333] dark:bg-[#1d1d1d]">
-            <p className="mb-1 text-xs uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
+          <div className="rounded-xl border border-black/10 bg-surface-secondary p-4 dark:border-separator dark:bg-surface">
+            <p className="mb-1 text-xs uppercase tracking-[0.12em] text-muted dark:text-muted">
               Current allowance
             </p>
-            <p className="text-lg font-semibold text-slate-900 dark:text-slate-100">{currentLabel}</p>
+            <p className="text-lg font-semibold text-foreground dark:text-foreground">{currentLabel}</p>
           </div>
 
           <TextField

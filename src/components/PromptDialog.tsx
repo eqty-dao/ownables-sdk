@@ -64,7 +64,7 @@ export default function PromptDialog(props: PromptDialogProps) {
         {props.TextFieldProps && (
           <label className="block">
             {props.TextFieldProps.label && (
-              <span className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+              <span className="mb-1.5 block text-sm font-medium text-foreground dark:text-foreground">
                 {props.TextFieldProps.label}
               </span>
             )}
@@ -72,7 +72,7 @@ export default function PromptDialog(props: PromptDialogProps) {
               <Input
                 className={
                   props.TextFieldProps.className ||
-                  "w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 pr-10 text-sm text-slate-900 outline-none transition-colors focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-[#333] dark:bg-[#252525] dark:text-slate-100"
+                  "w-full rounded-xl border border-separator bg-surface px-3 py-2.5 pr-10 text-sm text-foreground outline-none transition-colors focus:border-accent focus:ring-2 focus:ring-indigo-500/20 dark:border-separator dark:bg-surface dark:text-foreground"
                 }
                 placeholder={props.TextFieldProps.placeholder}
                 autoFocus

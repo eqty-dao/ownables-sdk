@@ -23,8 +23,7 @@ try {
   await expect(page.locator('html')).toHaveClass(/dark/);
   const anchoring = page.getByRole('switch', { name: 'Anchor events' });
   const initiallyChecked = await anchoring.isChecked();
-  await anchoring.focus();
-  await page.keyboard.press('Space');
+  await anchoring.setChecked(!initiallyChecked);
   await expect(anchoring).toBeChecked({ checked: !initiallyChecked });
   await anchoring.focus();
   await page.keyboard.press('Space');

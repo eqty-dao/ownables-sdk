@@ -47,12 +47,12 @@ export default function OwnableSelectedFilesDialog(
           {pendingAttachments.map((attachment) => (
             <Box
               key={attachment.cid}
-              className="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-900/40"
+              className="rounded-2xl border border-separator bg-surface-secondary p-4 dark:border-separator dark:bg-surface/40"
             >
-              <p className="mb-2 text-sm font-medium text-slate-900 dark:text-slate-100">
+              <p className="mb-2 text-sm font-medium text-foreground dark:text-foreground">
                 {attachment.originalName}
               </p>
-              <p className="mb-3 text-xs text-slate-500 dark:text-slate-400">
+              <p className="mb-3 text-xs text-muted dark:text-muted">
                 {attachment.cid}
               </p>
               <TextField

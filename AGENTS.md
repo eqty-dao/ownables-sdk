@@ -1,7 +1,7 @@
 # Ownables SDK (React)
 SDK wallet/UI to develop and test Ownables (CosmWasm smart contracts running in-browser).
 
-Stack: React + TypeScript app (Vite + Tailwind; migrating Base UI primitives to HeroUI 3).
+Stack: React + TypeScript app (Vite + Tailwind + HeroUI 3).
 
 ## Project Structure
 - `src/` — React app source (TypeScript, components, services).
@@ -26,7 +26,7 @@ Stack: React + TypeScript app (Vite + Tailwind; migrating Base UI primitives to 
 
 ## Code Style
 - TypeScript strict mode; React function components and hooks.
-- Migrate UI primitives incrementally to HeroUI, with Tailwind utilities and `class-variance-authority` (`cva`) for variants. Base UI may coexist until its consumers are migrated.
+- Use HeroUI primitives, semantic theme tokens, Tailwind utilities and `class-variance-authority` (`cva`) for variants.
 - Preserve screen content, structure, responsive behavior and workflows one-to-one. Use HeroUI styling without redesigning the product or adding a separate demo app.
 - Prefer typed variant maps (`cva`) over ad-hoc conditional class strings for component states/sizes/intent.
 - Avoid introducing MUI patterns/components in new or refactored UI code.

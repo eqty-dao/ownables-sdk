@@ -155,22 +155,22 @@ export default function Sidebar(props: SidebarProps) {
           )}
 
           {isConnected && (
-            <Box className="mb-8 flex items-center justify-between rounded-xl border border-black/10 p-4 dark:border-[#333333]">
+            <Box className="mb-8 flex items-center justify-between rounded-xl border border-black/10 p-4 dark:border-separator">
               <Box className="pr-4">
-                <p className="text-base font-medium text-slate-900 dark:text-slate-100">Anchor events</p>
+                <p className="text-base font-medium text-foreground dark:text-foreground">Anchor events</p>
                 {anchorAddress && basescanUrl ? (
                   <Link
                     href={basescanUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-mono text-xs text-indigo-600 hover:underline dark:text-indigo-400"
+                    className="font-mono text-xs text-accent hover:underline dark:text-accent"
                   >
                     {shortId(anchorAddress, 10)} <ExternalLink size={12} className="inline" style={{ verticalAlign: '-1px' }} />
                   </Link>
                 ) : (
-                  <p className="text-xs text-slate-500 dark:text-slate-400">Enable event anchoring</p>
+                  <p className="text-xs text-muted dark:text-muted">Enable event anchoring</p>
                 )}
-                <div className="mt-3 flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
+                <div className="mt-3 flex items-center gap-2 text-sm text-muted dark:text-foreground">
                   <span>
                     Allowance:{" "}
                     {allowance === undefined
@@ -179,7 +179,7 @@ export default function Sidebar(props: SidebarProps) {
                   </span>
                   <button
                     type="button"
-                    className="font-medium text-indigo-600 hover:underline dark:text-indigo-400"
+                    className="font-medium text-accent hover:underline dark:text-accent"
                     onClick={() => setIsAllowanceDialogOpen(true)}
                   >
                     change

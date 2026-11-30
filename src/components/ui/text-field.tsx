@@ -28,7 +28,7 @@ export const TextField = forwardRef<HTMLInputElement | HTMLTextAreaElement, Text
 ) {
   return (
     <label className={cn("flex w-full flex-col gap-1", className)}>
-      {label ? <span className="text-sm font-medium text-slate-800 dark:text-slate-200">{label}</span> : null}
+      {label ? <span className="text-sm font-medium text-foreground dark:text-foreground">{label}</span> : null}
       {multiline ? (
         <TextArea
           ref={ref as Ref<HTMLTextAreaElement>}
@@ -49,7 +49,7 @@ export const TextField = forwardRef<HTMLInputElement | HTMLTextAreaElement, Text
           {...(rest as InputHTMLAttributes<HTMLInputElement>)}
         />
       )}
-      {helperText ? <small className={cn("text-xs text-slate-500 dark:text-slate-400", error ? "text-red-600 dark:text-red-400" : "")}>{helperText}</small> : null}
+      {helperText ? <small className={cn("text-xs text-muted dark:text-muted", error ? "text-red-600 dark:text-red-400" : "")}>{helperText}</small> : null}
     </label>
   );
 });

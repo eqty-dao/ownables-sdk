@@ -10,20 +10,32 @@ const paths = execFileSync('git', ['ls-tree', '-r', '--name-only', base, 'src'],
     && !/\.(test|verify)\./.test(path));
 const printer = ts.createPrinter({ removeComments: true });
 
+function layoutClasses(value) {
+  return value.split(/\s+/).filter((token) => {
+    const utility = token.slice(token.lastIndexOf(":") + 1).replace(/^!|!$/g, "");
+    return !/^(bg-|from-|to-|via-|shadow|rounded|font-|text-(slate|gray|indigo|purple|red|amber|emerald|sky|black|white|foreground|muted|accent)|border-(slate|gray|indigo|purple|red|amber|emerald|sky|black|white|separator|accent|\[)|ring-(indigo|accent))/.test(utility);
+  }).join(" ");
+}
+
 function normalize(source, filename) {
   const file = ts.createSourceFile(filename, source, ts.ScriptTarget.Latest, true,
     filename.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
   const result = ts.transform(file, [(context) => {
     const visit = (node) => {
       if (ts.isImportDeclaration(node) && node.moduleSpecifier.text.startsWith('@heroui/')) return undefined;
-      if (ts.isJsxAttribute(node) && ['className', 'style'].includes(node.name.getText(file))) return undefined;
+      const styles = (child) => ts.isStringLiteral(child) || ts.isNoSubstitutionTemplateLiteral(child)
+        ? ts.factory.createStringLiteral(layoutClasses(child.text))
+        : ts.visitEachChild(child, styles, context);
+      if (ts.isJsxAttribute(node) && node.name.getText(file) === 'className') {
+        return ts.visitEachChild(node, styles, context);
+      }
       if (ts.isCallExpression(node) && node.expression.getText(file) === 'cva') {
-        return ts.factory.createStringLiteral('STYLE');
+        return ts.visitEachChild(node, styles, context);
       }
       if (ts.isVariableDeclaration(node) && /class/i.test(node.name.getText(file)) && node.initializer
         && (ts.isStringLiteral(node.initializer) || ts.isNoSubstitutionTemplateLiteral(node.initializer))) {
         return ts.factory.updateVariableDeclaration(node, node.name, node.exclamationToken, node.type,
-          ts.factory.createStringLiteral('STYLE'));
+          ts.factory.createStringLiteral(layoutClasses(node.initializer.text)));
       }
       if ((ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node) || ts.isJsxClosingElement(node))
         && node.tagName.getText(file) === 'Input') {
@@ -41,11 +53,13 @@ function normalize(source, filename) {
 
 const changed = paths.filter((path) => {
   const original = execFileSync('git', ['show', `${base}:${path}`], { encoding: 'utf8' });
-  return normalize(original, path) !== normalize(readFileSync(path, 'utf8'), path);
+  const before = normalize(original, path);
+  const after = normalize(readFileSync(path, 'utf8'), path);
+  return before !== after;
 });
 if (changed.length) {
-  console.error('Non-styling changes outside UI adapters:', changed.join(', '));
+  console.error('Screen content, layout or logic changes outside UI adapters:', changed.join(', '));
   process.exitCode = 1;
 } else {
-  console.log(`Screen content, structure and application logic match ${base} across ${paths.length} files.`);
+  console.log(`Screen content, layout utilities and application logic match ${base} across ${paths.length} files.`);
 }

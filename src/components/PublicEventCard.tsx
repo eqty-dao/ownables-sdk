@@ -18,7 +18,7 @@ export default function PublicEventCard({ record }: PublicEventCardProps) {
           "dark:border-sky-900/70 dark:bg-sky-950/30"
         )}
       >
-        <CardContent className="space-y-2 p-4 text-xs text-slate-800 dark:text-slate-200">
+        <CardContent className="space-y-2 p-4 text-xs text-foreground dark:text-foreground">
           <div className="flex flex-wrap items-center gap-2">
             <strong>Public event: {eventName}</strong>
             <Tag value={pending ? "Pending" : "Confirmed"} color={pending ? "warning" : "success"} />

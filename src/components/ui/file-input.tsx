@@ -6,8 +6,8 @@ import { cn } from "@/utils/cn";
 const fileInput = cva(
   [
     "flex cursor-pointer items-center gap-3 rounded-xl border border-dashed px-4 py-3 text-sm transition-colors",
-    "border-slate-300 bg-slate-50 hover:border-indigo-400 hover:bg-indigo-50/50",
-    "dark:border-[#333] dark:bg-[#1e1e1e] dark:hover:border-indigo-500 dark:hover:bg-indigo-950/10",
+    "border-separator bg-surface-secondary hover:border-indigo-400 hover:bg-accent-soft/50",
+    "dark:border-separator dark:bg-surface dark:hover:border-accent dark:hover:bg-indigo-950/10",
   ],
   {
     variants: {
@@ -36,8 +36,8 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(
     ref
   ) => (
     <label className={cn(fileInput({ disabled: !!disabled }), className)}>
-      <Upload className="h-4 w-4 shrink-0 text-slate-400 dark:text-slate-500" />
-      <span className={cn("truncate", fileName ? "text-slate-900 dark:text-slate-100" : "text-slate-400 dark:text-slate-500")}>
+      <Upload className="h-4 w-4 shrink-0 text-muted dark:text-muted" />
+      <span className={cn("truncate", fileName ? "text-foreground dark:text-foreground" : "text-muted dark:text-muted")}>
         {fileName || placeholder}
       </span>
       <input
