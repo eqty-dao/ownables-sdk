@@ -59,6 +59,8 @@ const changed = paths.filter((path) => {
   }
   // Approved follow-up: use the secondary accent chip for the Testnet label.
   if (path === 'src/components/AppToolbar.tsx') {
+    // Approved follow-up: keep the toolbar visible while scrolling.
+    original = original.replace('<header className="relative z-10', '<header className="sticky top-0 z-10');
     original = original.replace(
       '<Tag color="warning" value="Testnet" className={toolbarTagClass} />',
       '<Chip variant="secondary" color="accent" className="hidden lg:inline-flex">\n                Testnet\n              </Chip>',

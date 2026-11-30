@@ -51,7 +51,7 @@ export default function AppToolbar({
           Please switch to <strong>Base</strong> or <strong>Base Sepolia</strong> to use this application.
         </Alert>
       )}
-      <header className="relative z-10 bg-accent px-4 py-3 shadow-lg sm:px-6">
+      <header className="sticky top-0 z-10 bg-accent px-4 py-3 shadow-lg sm:px-6">
         <div className="flex items-center justify-between gap-3">
           <img
             src={logo}
