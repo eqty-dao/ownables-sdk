@@ -24,6 +24,8 @@ export function DrawerHeader({ title, closeAriaLabel = "Close" }: DrawerHeaderPr
 }
 
 export function Drawer({ anchor = "left", hideBackdrop, onClose, open = false, className, children, ...rest }: DrawerProps) {
+  // Closed controls must disappear before a follow-up confirmation opens.
+  if (!open) return null;
   return <HeroDrawer.Backdrop isOpen={open} onOpenChange={(next) => !next && onClose?.()}
       variant={hideBackdrop ? "transparent" : "opaque"}
       isDismissable={!!onClose} isKeyboardDismissDisabled={!onClose} className="z-1300">

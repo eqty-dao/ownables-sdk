@@ -29,6 +29,7 @@ try {
   await page.keyboard.press('Space');
   await expect(anchoring).toBeChecked({ checked: initiallyChecked });
   await page.getByRole('button', { name: 'Close settings', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Settings', exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: 'More information', exact: true }).click();
   const desktopDialog = page.getByRole('dialog').filter({ has: page.getByRole('heading', { name: 'Robot', exact: true }) });
   await expect(desktopDialog).toBeVisible();
