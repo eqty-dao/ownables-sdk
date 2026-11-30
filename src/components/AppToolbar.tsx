@@ -60,7 +60,7 @@ export default function AppToolbar({
           />
           <div className="flex items-center gap-2">
             {isConnected && chainId === BASE_SEPOLIA_CHAIN_ID && (
-              <Chip className="hidden lg:inline-flex">
+              <Chip variant="secondary" color="accent" className="hidden lg:inline-flex">
                 Testnet
               </Chip>
             )}
