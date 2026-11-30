@@ -4,6 +4,7 @@
 
 @layer base {
   :root, .dark, [data-theme] {
+    --overlay-exit-duration: 300ms;
     /* Keep a composable zero shadow so focus rings remain visible. */
     --field-shadow: 0 0 0 0 transparent;
     --field-border-width: 1px;
@@ -12,6 +13,20 @@
 }
 
 @layer components {
+  .drawer__content {
+    --drawer-exit-duration: var(--overlay-exit-duration);
+  }
+
+  .drawer__backdrop[data-exiting="true"] {
+    transition-duration: var(--overlay-exit-duration);
+  }
+
+  .modal__backdrop[data-exiting="true"],
+  .modal__container[data-exiting="true"],
+  .modal__container[data-exiting="true"][data-placement] {
+    animation-duration: var(--overlay-exit-duration);
+  }
+
   .text-page-title {
     @apply text-4xl font-semibold text-foreground sm:text-5xl;
   }

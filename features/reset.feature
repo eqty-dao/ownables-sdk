@@ -6,8 +6,8 @@ Feature: Reset
     And I click button "Robot An adorable robot companion"
     And I click button "menu"
     And I click button "Delete All Ownables"
-    Then the page contains button "Delete all"
-    When I click button "Delete all"
+    Then dialog "Confirm delete" contains `button:text-is("Delete all")`
+    When I click `button:text-is("Delete all")`
     Then the wallet is empty
 
   Scenario: Factory reset an issued wallet

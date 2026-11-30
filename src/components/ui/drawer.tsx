@@ -24,13 +24,13 @@ export function DrawerHeader({ title, closeAriaLabel = "Close" }: DrawerHeaderPr
 }
 
 export function Drawer({ anchor = "left", hideBackdrop, onClose, open = false, className, children, ...rest }: DrawerProps) {
-  // Closed controls must disappear before a follow-up confirmation opens.
-  if (!open) return null;
   return <HeroDrawer.Backdrop isOpen={open} onOpenChange={(next) => !next && onClose?.()}
       variant={hideBackdrop ? "transparent" : "opaque"}
       isDismissable={!!onClose} isKeyboardDismissDisabled={!onClose} className="z-1300">
       <HeroDrawer.Content placement={anchor} className="z-1400">
         <HeroDrawer.Dialog
+          inert={!open}
+          aria-hidden={!open || undefined}
           className={cn("max-h-dvh max-w-full overflow-auto p-0", (anchor === "left" || anchor === "right") && "max-sm:w-full", className)}
           {...rest}
         >{children}</HeroDrawer.Dialog>
