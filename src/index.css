@@ -2,6 +2,15 @@
 @import "@heroui/styles";
 @custom-variant dark (&:where(.dark, .dark *));
 
+@layer base {
+  :root, .dark, [data-theme] {
+    /* Keep a composable zero shadow so focus rings remain visible. */
+    --field-shadow: 0 0 0 0 transparent;
+    --field-border-width: 1px;
+    --field-border: var(--separator);
+  }
+}
+
 @layer components {
   .text-page-title {
     @apply text-4xl font-semibold text-foreground sm:text-5xl;

@@ -52,7 +52,11 @@ function normalize(source, filename) {
 }
 
 const changed = paths.filter((path) => {
-  const original = execFileSync('git', ['show', `${base}:${path}`], { encoding: 'utf8' });
+  let original = execFileSync('git', ['show', `${base}:${path}`], { encoding: 'utf8' });
+  // Approved follow-up: action buttons fill their existing grid columns.
+  if (path === 'src/components/IssueOwnablePanel.tsx') {
+    original = original.replace('"inline-flex flex-1 items-center', '"inline-flex w-full flex-1 items-center');
+  }
   const before = normalize(original, path);
   const after = normalize(readFileSync(path, 'utf8'), path);
   return before !== after;

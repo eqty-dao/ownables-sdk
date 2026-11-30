@@ -20,7 +20,7 @@ const BriefcasePlus = createLucideIcon("briefcase-plus", [
 ]);
 
 const actionButton = cva(
-  "inline-flex flex-1 items-center justify-center gap-2 rounded-[14px] border border-gray-200 bg-surface px-4 py-4 text-sm font-medium text-foreground transition-colors hover:border-accent hover:shadow-md dark:border-separator dark:bg-surface dark:text-foreground dark:hover:border-accent",
+  "inline-flex w-full flex-1 items-center justify-center gap-2 rounded-[14px] border border-gray-200 bg-surface px-4 py-4 text-sm font-medium text-foreground transition-colors hover:border-accent hover:shadow-md dark:border-separator dark:bg-surface dark:text-foreground dark:hover:border-accent",
   {
     variants: {
       disabled: {
