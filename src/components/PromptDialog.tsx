@@ -1,3 +1,4 @@
+import { Input } from "@heroui/react/input";
 import {
   Button,
   Dialog,
@@ -68,7 +69,7 @@ export default function PromptDialog(props: PromptDialogProps) {
               </span>
             )}
             <div className="relative">
-              <input
+              <Input
                 className={
                   props.TextFieldProps.className ||
                   "w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 pr-10 text-sm text-slate-900 outline-none transition-colors focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-[#333] dark:bg-[#252525] dark:text-slate-100"

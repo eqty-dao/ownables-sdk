@@ -4,6 +4,8 @@ import {
   type Ref,
   type TextareaHTMLAttributes,
 } from "react";
+import { Input } from "@heroui/react/input";
+import { TextArea } from "@heroui/react/textarea";
 import { cn } from "@/utils/cn";
 
 type SharedProps = {
@@ -28,21 +30,21 @@ export const TextField = forwardRef<HTMLInputElement | HTMLTextAreaElement, Text
     <label className={cn("flex w-full flex-col gap-1", className)}>
       {label ? <span className="text-sm font-medium text-slate-800 dark:text-slate-200">{label}</span> : null}
       {multiline ? (
-        <textarea
+        <TextArea
           ref={ref as Ref<HTMLTextAreaElement>}
           rows={rows}
           className={cn(
-            "w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition-colors focus:border-slate-500 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100 dark:focus:border-slate-400",
-            error ? "border-red-500" : ""
+            "w-full",
+            error ? "border-danger" : ""
           )}
           {...(rest as TextareaHTMLAttributes<HTMLTextAreaElement>)}
         />
       ) : (
-        <input
+        <Input
           ref={ref as Ref<HTMLInputElement>}
           className={cn(
-            "w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition-colors focus:border-slate-500 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100 dark:focus:border-slate-400",
-            error ? "border-red-500" : ""
+            "w-full",
+            error ? "border-danger" : ""
           )}
           {...(rest as InputHTMLAttributes<HTMLInputElement>)}
         />
