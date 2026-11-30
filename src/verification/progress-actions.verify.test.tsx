@@ -99,7 +99,6 @@ const pkg = {
   isClosable: false,
   isConsumable: false,
   isConsumer: false,
-  isLockable: false,
   isTransferable: true,
 };
 

@@ -49,8 +49,6 @@ interface ImportedOwnableListItemProps {
   issuer?: string;
   isConsumable: boolean;
   isConsumed: boolean;
-  isLockable: boolean;
-  isLocked: boolean;
   isTransferred: boolean;
   isSelected: boolean;
   consumeIntent?: "none" | "active" | "eligible" | "ineligible";
@@ -177,8 +175,6 @@ export default function OwnableListItem(props: OwnableListItemProps) {
     isDossier = false,
     isConsumable,
     isConsumed,
-    isLockable,
-    isLocked,
     isTransferred,
     isSelected,
     consumeIntent = "none",
@@ -223,12 +219,9 @@ export default function OwnableListItem(props: OwnableListItemProps) {
             <OwnableTags
               display="ghost"
               isDossier={isDossier}
-              isLockable={isLockable}
-              isLocked={isLocked}
               isConsumable={isConsumable}
               isConsumed={isConsumed}
               isTransferred={isTransferred}
-              showUnlocked={false}
             />
           </div>
         </Box>

@@ -69,7 +69,6 @@ export function useOwnableState(
   const [attachments, setAttachments] = useState<TypedAttachment[]>([]);
   const [isConsumed, setIsConsumed] = useState(false);
   const [isClosed, setIsClosed] = useState(false);
-  const [isLocked, setIsLocked] = useState(false);
   const [isApplying, setIsApplying] = useState(false);
   const [isExecuting, setIsExecuting] = useState(false);
   const [error, setError] = useState<string | undefined>(undefined);
@@ -132,10 +131,6 @@ export function useOwnableState(
         ? await ownables.rpc(chain.id).query({ is_consumed: {} }, effective).catch(() => false) as boolean
         : false;
 
-      const locked = pkg.isLockable
-        ? await ownables.rpc(chain.id).query({ is_locked: {} }, effective).catch(() => false) as boolean
-        : false;
-
       const closed = pkg.isClosable
         ? await ownables.rpc(chain.id).query({ is_closed: {} }, effective).catch(() => false) as boolean
         : false;
@@ -153,7 +148,6 @@ export function useOwnableState(
       setAttachments(attachmentRows);
       setIsConsumed(consumed);
       setIsClosed(closed);
-      setIsLocked(locked);
     },
     [archived, chain.id, metadata, ownables, pkg, stateDump]
   );
@@ -468,7 +462,6 @@ export function useOwnableState(
     attachments,
     isConsumed,
     isClosed,
-    isLocked,
     isTransferred,
     isApplying,
     execute,

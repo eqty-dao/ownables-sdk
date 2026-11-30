@@ -265,7 +265,7 @@ mod tests {
         let mut deps = mock_dependencies();
         let event = PublicEvent {
             source: "0xsource".to_string(),
-            event_type: "lock".to_string(),
+            event_type: "unknown".to_string(),
             data: vec![0x01, 0x02].into(),
             block_number: 1,
             transaction_hash: vec![0xaa].into(),
@@ -274,7 +274,7 @@ mod tests {
         };
 
         let err = register(test_info("owner"), deps.as_mut(), event).unwrap_err();
-        assert_eq!(err.to_string(), "Unknown event type: \"lock\"");
+        assert_eq!(err.to_string(), "Unknown event type: \"unknown\"");
     }
 
     #[test]

@@ -219,7 +219,6 @@ describe("widget bridge verification", () => {
       isClosable: false,
       isConsumable: false,
       isConsumer: false,
-      isLockable: false,
       isTransferable: true,
     } satisfies TypedPackage;
     const initialization = deferred<void>();
@@ -255,7 +254,6 @@ describe("widget bridge verification", () => {
       isClosable: false,
       isConsumable: false,
       isConsumer: false,
-      isLockable: false,
       isTransferable: true,
     } satisfies TypedPackage;
     const { getStateDump } = setupHook({ pkg, pendingChainEvent: true });
@@ -391,7 +389,6 @@ describe("widget bridge verification", () => {
       isClosable: false,
       isConsumable: false,
       isConsumer: false,
-      isLockable: false,
       isTransferable: false,
     } satisfies TypedPackage;
     const staleStateDump: any = [];

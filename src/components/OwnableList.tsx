@@ -120,7 +120,7 @@ export default function OwnableList({
               );
             }
 
-            const { chain, package: packageCid, uniqueMessageHash, isConsumed, isLocked, isTransferred } = entry;
+            const { chain, package: packageCid, uniqueMessageHash, isConsumed, isTransferred } = entry;
             const pkg = maybePackageInfo(packageService, packageCid, uniqueMessageHash);
             if (!pkg) return null;
             return (
@@ -134,8 +134,6 @@ export default function OwnableList({
                 issuer={chain.events[0]?.signerAddress}
                 isConsumable={!!(pkg?.isConsumable)}
                 isConsumed={!!isConsumed}
-                isLockable={!!(pkg?.isLockable)}
-                isLocked={!!isLocked}
                 isTransferred={!!isTransferred}
                 isSelected={selectedChainId === chain.id}
                 consumeIntent={
@@ -213,8 +211,6 @@ export default function OwnableList({
                     issuer={entry.chain.events[0]?.signerAddress}
                     isConsumable={!!maybePackageInfo(packageService, entry.package, entry.uniqueMessageHash)?.isConsumable}
                     isConsumed={!!entry.isConsumed}
-                    isLockable={!!maybePackageInfo(packageService, entry.package, entry.uniqueMessageHash)?.isLockable}
-                    isLocked={!!entry.isLocked}
                     isTransferred={!!entry.isTransferred}
                     isSelected={selectedChainId === entry.chain.id}
                     onClick={() => onSelect(entry.chain.id)}

@@ -22,7 +22,6 @@ export interface OwnableEntry {
   package: string;
   uniqueMessageHash?: string;
   isConsumed?: boolean;
-  isLocked?: boolean;
   isTransferred?: boolean;
 }
 

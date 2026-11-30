@@ -6,8 +6,6 @@ import {
   ExternalLink,
   ExternalLink as OpenInNew,
   Info,
-  Lock,
-  LockOpen,
   Zap,
 } from "lucide-react";
 import { EventChain } from "eqty-core";
@@ -38,8 +36,6 @@ interface OwnableDetailProps {
   isConsumable: boolean;
   isConsumed: boolean;
   isClosed: boolean;
-  isLockable: boolean;
-  isLocked: boolean;
   isTransferred: boolean;
   trackedPublicEvents?: TimelinePublicEvent[];
   archived?: boolean;
@@ -56,13 +52,7 @@ interface OwnableDetailProps {
   onDelete: () => void;
   onTransfer: (address: string) => void;
   onExport?: () => void;
-  onLock: () => void;
-  onUnlock: () => void;
 }
-
-const unlockButton = cva(
-  "flex w-full items-center justify-center gap-2 rounded-xl bg-slate-700 px-6 py-3 font-semibold text-white transition-colors hover:bg-slate-800 active:bg-slate-900 dark:bg-slate-600 dark:hover:bg-slate-500 lg:py-4 lg:text-lg"
-);
 
 const aboutLink = cva("link-primary flex items-center gap-1 text-sm font-medium");
 const issuerLink = cva("font-mono link-primary hover:underline");
@@ -84,8 +74,6 @@ export default function OwnableDetail(props: OwnableDetailProps) {
     isConsumable,
     isConsumed,
     isClosed,
-    isLockable,
-    isLocked,
     isTransferred,
     trackedPublicEvents,
     archived = false,
@@ -102,8 +90,6 @@ export default function OwnableDetail(props: OwnableDetailProps) {
     onDelete,
     onTransfer,
     onExport,
-    onLock,
-    onUnlock,
   } = props;
   const shortIssuer =
     issuer && issuer.length > 10
@@ -154,15 +140,12 @@ export default function OwnableDetail(props: OwnableDetailProps) {
             isHubAvailable={isHubAvailable}
             isClosable={!archived && pkg.isClosable}
             isClosed={isClosed}
-            isLockable={!archived && isLockable}
-            isLocked={isLocked}
             onArchive={onArchive}
             onCloseOwnable={onCloseOwnable}
             onRestore={onRestore}
             onDelete={onDelete}
             onTransfer={onTransfer}
             onExport={onExport}
-            onLock={onLock}
           />
         </Box>
 
@@ -187,9 +170,6 @@ export default function OwnableDetail(props: OwnableDetailProps) {
             {isTransferred && !isConsumed ? (
               <OverlayBanner icon={<ArrowRightLeft />} title="Transferred" />
             ) : null}
-            {isLocked && !isConsumed && !isTransferred ? (
-              <OverlayBanner icon={<Lock />} title="Locked" />
-            ) : null}
           </Box>
         ) : null}
 
@@ -201,18 +181,6 @@ export default function OwnableDetail(props: OwnableDetailProps) {
               onClick={onConsume}
             >
               Use Item
-            </Button>
-          </Box>
-        ) : null}
-        {!archived && isLocked && !isConsumed && !isTransferred ? (
-          <Box className={actionPanelClass}>
-            <Button
-              aria-label="Unlock"
-              className={cn(unlockButton())}
-              onClick={onUnlock}
-            >
-              <LockOpen className="h-5 w-5" />
-              Unlock
             </Button>
           </Box>
         ) : null}
@@ -253,8 +221,6 @@ export default function OwnableDetail(props: OwnableDetailProps) {
             isDossier={info?.ownable_type === "dossier"}
             isClosable={pkg.isClosable}
             isClosed={isClosed}
-            isLockable={isLockable}
-            isLocked={isLocked}
             isConsumable={isConsumable}
             isConsumed={isConsumed}
             isTransferred={isTransferred}

@@ -4,13 +4,11 @@ use crate::msg::QueryMsg;
 use crate::utils::{EmptyApi, EmptyQuerier};
 use crate::{create_env, instantiate, ExecuteMsg, InstantiateMsg};
 use cosmwasm_std::testing::{mock_env, mock_info};
-use cosmwasm_std::{from_binary, Addr, Binary, MemoryStorage, MessageInfo, OwnedDeps, Response};
+use cosmwasm_std::{Addr, Binary, MemoryStorage, MessageInfo, OwnedDeps, Response};
 use std::collections::HashMap;
 use std::marker::PhantomData;
 
-const OWNABLE_USER: &str = "2bJ69cFXzS8AJTcCmzjc9oeHZmBrmMVUr8svJ1mTGpho9izYrbZjrMr9q1YwvY";
 const PUBLIC_KEY: &str = "v3KjemAaDRYztCiwdT9X72waHdpTq6tHBxyqqCBfFCf7";
-const OWNABLE_PUBLIC_KEY_ALT: &str = "GjSbdB6a5DFNEHjDSmn724QsrRStKYzkahPH67wyrhAY";
 
 struct CommonTest {
     deps: OwnedDeps<MemoryStorage, EmptyApi, EmptyQuerier>,
@@ -103,35 +101,6 @@ fn test_drink_unauthorized() {
 }
 
 #[test]
-fn test_drink_locked() {
-    let CommonTest {
-        mut deps,
-        info,
-        res: _,
-    } = setup_test();
-
-    // lock the ownable
-    execute(
-        deps.as_mut(),
-        create_env(),
-        info.clone(),
-        ExecuteMsg::Lock {},
-    )
-    .unwrap();
-
-    // attempt to drink a locked ownable
-    let err = execute(
-        deps.as_mut(),
-        create_env(),
-        mock_info(OWNABLE_USER, &[]),
-        ExecuteMsg::Consume { amount: 10 },
-    )
-    .unwrap_err();
-
-    assert!(matches!(err, ContractError::LockError { .. }));
-}
-
-#[test]
 fn test_drink_too_much() {
     let CommonTest {
         mut deps,
@@ -175,37 +144,6 @@ fn test_transfer() {
         res.attributes.get(1).unwrap().value,
         "other-owner-1".to_string()
     );
-}
-
-#[test]
-fn test_transfer_locked() {
-    let CommonTest {
-        mut deps,
-        info,
-        res: _,
-    } = setup_test();
-
-    // lock the ownable
-    execute(
-        deps.as_mut(),
-        create_env(),
-        info.clone(),
-        ExecuteMsg::Lock {},
-    )
-    .unwrap();
-
-    // attempt to transfer a locked ownable
-    let err = execute(
-        deps.as_mut(),
-        create_env(),
-        mock_info("sender-1", &[]),
-        ExecuteMsg::Transfer {
-            to: Addr::unchecked(OWNABLE_USER),
-        },
-    )
-    .unwrap_err();
-
-    assert!(matches!(err, ContractError::LockError { .. }));
 }
 
 #[test]
@@ -276,68 +214,4 @@ fn test_query_metadata() {
     let expected_binary = Binary::from(json.as_bytes());
 
     assert_eq!(resp, expected_binary);
-}
-
-#[test]
-fn test_lock() {
-    let CommonTest {
-        mut deps,
-        info,
-        res: _,
-    } = setup_test();
-
-    // lock the ownable
-    execute(deps.as_mut(), create_env(), info, ExecuteMsg::Lock {}).unwrap();
-
-    let resp = query(deps.as_ref(), create_env(), QueryMsg::IsLocked {}).unwrap();
-
-    let is_locked: bool = from_binary(&resp).unwrap();
-    assert!(is_locked);
-}
-
-#[test]
-fn test_lock_unauthorized() {
-    let CommonTest {
-        mut deps,
-        info: _,
-        res: _,
-    } = setup_test();
-
-    // attempt to lock the ownable
-    let err = execute(
-        deps.as_mut(),
-        create_env(),
-        mock_info(OWNABLE_PUBLIC_KEY_ALT, &[]),
-        ExecuteMsg::Lock {},
-    )
-    .unwrap_err();
-
-    let _expected_err = ContractError::Unauthorized {
-        val: "Unauthorized".to_string(),
-    };
-    assert!(matches!(err, _expected_err));
-}
-
-#[test]
-fn test_lock_already_locked() {
-    let CommonTest {
-        mut deps,
-        info,
-        res: _,
-    } = setup_test();
-
-    // lock the ownable
-    execute(
-        deps.as_mut(),
-        create_env(),
-        info.clone(),
-        ExecuteMsg::Lock {},
-    )
-    .unwrap();
-
-    // attempt to lock the ownable again
-    let err: ContractError =
-        execute(deps.as_mut(), create_env(), info, ExecuteMsg::Lock {}).unwrap_err();
-
-    assert!(matches!(err, ContractError::LockError { .. }));
 }

@@ -6,7 +6,6 @@ export interface TypedPackageCapabilities {
   isClosable: boolean;
   isConsumable: boolean;
   isConsumer: boolean;
-  isLockable: boolean;
   isTransferable: boolean;
 }
 

@@ -58,7 +58,6 @@ export default function Ownable(props: OwnableProps) {
     attachments,
     isConsumed,
     isClosed,
-    isLocked,
     isTransferred,
     execute,
     onLoad,
@@ -81,19 +80,6 @@ export default function Ownable(props: OwnableProps) {
   );
   const { showConfirm } = useDialogs();
   const attachmentInputRef = useRef<HTMLInputElement | null>(null);
-
-  const onLock = useCallback(() => {
-    showConfirm({
-      title: "Lock Ownable",
-      message: <span>Are you sure you want to lock this <em>{pkg?.title}</em>?</span>,
-      ok: "Lock",
-      onConfirm: () => execute({ lock: {} }),
-    });
-  }, [pkg, execute, showConfirm]);
-
-  const onUnlock = useCallback(() => {
-    execute({ unlock: {} });
-  }, [execute]);
 
   const onCloseOwnable = useCallback(() => {
     showConfirm({
@@ -272,8 +258,6 @@ export default function Ownable(props: OwnableProps) {
         isConsumable={pkg.isConsumable}
         isConsumed={isConsumed}
         isClosed={isClosed}
-        isLockable={pkg.isLockable}
-        isLocked={isLocked}
         isTransferred={isTransferred}
         trackedPublicEvents={props.trackedPublicEvents}
         archived={props.archived}
@@ -292,8 +276,6 @@ export default function Ownable(props: OwnableProps) {
         onDelete={props.onDelete}
         onExport={onExport}
         onTransfer={transferAfterLoad}
-        onLock={onLock}
-        onUnlock={onUnlock}
       />
 
       <OwnableSelectedFilesDialog
