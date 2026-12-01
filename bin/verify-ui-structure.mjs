@@ -66,6 +66,11 @@ const changed = paths.filter((path) => {
       '<Chip variant="secondary" color="accent" className="hidden lg:inline-flex">\n                Testnet\n              </Chip>',
     );
   }
+  // Approved follow-up: name exported archives after the package and chain suffix.
+  if (path === 'src/components/Ownable.tsx') {
+    original = original.replace('if (!ownables) return;', 'if (!ownables || !pkg) return;')
+      .replace('`${chain.id}.zip`', '`${pkg.name}-${chain.id.slice(-10)}.zip`');
+  }
   const before = normalize(original, path);
   const after = normalize(readFileSync(path, 'utf8'), path);
   return before !== after;

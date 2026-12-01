@@ -215,14 +215,14 @@ export default function Ownable(props: OwnableProps) {
   );
 
   const onExport = async () => {
-    if (!ownables) return;
+    if (!ownables || !pkg) return;
     try {
       const zip = await ownables.zip(chain);
       const file = await zip.generateAsync({ type: "blob" });
       const url = URL.createObjectURL(file);
       const link = document.createElement("a");
       link.href = url;
-      link.download = `${chain.id}.zip`;
+      link.download = `${pkg.name}-${chain.id.slice(-10)}.zip`;
       link.click();
       URL.revokeObjectURL(url);
     } catch (error) {
