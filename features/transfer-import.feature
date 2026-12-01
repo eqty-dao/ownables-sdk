@@ -14,7 +14,8 @@ Feature: Transfer and import through Hub
     When I click button "More options"
     And I click menuitem "Transfer"
     And I set field "Recipient address" to "0x70997970C51812dc3A010C7d01b50e0d17dc79C8"
-    And I click button "Ok"
+    And I click text "I understand that the recipient will become the owner of this Ownable and I will no longer be able to use it. If I enter an incorrect address, I will lose my Ownable. This transfer cannot be undone."
+    And I click button "Transfer"
     Then the Hub upload response is pending for the transfer
     And the page contains text "Hub verification is pending."
     Given I switch the controlled E2E wallet to address index 1

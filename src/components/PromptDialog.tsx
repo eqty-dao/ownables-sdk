@@ -1,4 +1,8 @@
-import { Input } from "@heroui/react/input";
+import { Checkbox } from "@heroui/react/checkbox";
+import { FieldError } from "@heroui/react/field-error";
+import { InputGroup } from "@heroui/react/input-group";
+import { Label } from "@heroui/react/label";
+import { TextField } from "@heroui/react/textfield";
 import {
   Button,
   Dialog,
@@ -9,7 +13,7 @@ import {
 } from "@/components/ui";
 import { useState } from "react";
 import { AlertColor } from "@/components/ui";
-import { ClipboardPaste as Paste } from "lucide-react";
+import { ClipboardPaste as Paste, Wallet } from "lucide-react";
 
 interface PromptDialogProps {
   open: boolean;
@@ -28,16 +32,26 @@ interface PromptDialogProps {
 
 export default function PromptDialog(props: PromptDialogProps) {
   const { open, onClose, onSubmit, validate, fee } = props;
-  const [address, setAddress] = useState<string>("");
+  const [address, setAddress] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [acknowledged, setAcknowledged] = useState(false);
+  const isTransfer = props.actionType === "transfer";
 
   const close = () => {
     setError(null);
     setAddress("");
+    setAcknowledged(false);
     onClose();
   };
 
+  const changeAddress = (value: string) => {
+    setError(null);
+    setAddress(value);
+    setAcknowledged(false);
+  };
+
   const submit = () => {
+    if (isTransfer && !acknowledged) return;
     const validationError = validate && validate(address);
     if (validationError) {
       setError(validationError);
@@ -49,9 +63,7 @@ export default function PromptDialog(props: PromptDialogProps) {
 
   const handlePaste = async () => {
     try {
-      const text = await navigator.clipboard.readText();
-      setAddress(text);
-      setError(null);
+      changeAddress(await navigator.clipboard.readText());
     } catch (err) {
       console.error("Failed to read clipboard contents: ", err);
     }
@@ -60,37 +72,43 @@ export default function PromptDialog(props: PromptDialogProps) {
   return (
     <Dialog open={open} onClose={close}>
       <DialogHeader title={props.title} />
-      <DialogContent className="pt-0">
+      <DialogContent className="mx-0 space-y-5 pt-0">
         {props.TextFieldProps && (
-          <label className="block">
-            {props.TextFieldProps.label && (
-              <span className="mb-1.5 block text-sm font-medium text-foreground dark:text-foreground">
-                {props.TextFieldProps.label}
-              </span>
-            )}
-            <div className="relative">
-              <Input
-                className={
-                  props.TextFieldProps.className ||
-                  "w-full rounded-xl border border-separator bg-surface px-3 py-2.5 pr-10 text-sm text-foreground outline-none transition-colors focus:border-accent focus:ring-2 focus:ring-indigo-500/20 dark:border-separator dark:bg-surface dark:text-foreground"
-                }
-                placeholder={props.TextFieldProps.placeholder}
-                autoFocus
-                required
-                value={address}
-                onChange={(e) => {
-                  setError(null);
-                  setAddress(e.target.value);
-                }}
-              />
-              <IconButton onClick={handlePaste} className="absolute right-1 top-1/2 -translate-y-1/2">
-                <Paste />
-              </IconButton>
-            </div>
-            {error && (
-              <p className="mt-1.5 text-xs text-red-600 dark:text-red-400">{error}</p>
-            )}
-          </label>
+          <TextField
+            className={props.TextFieldProps.className}
+            fullWidth
+            isRequired
+            isInvalid={!!error}
+            validationBehavior="aria"
+            value={address}
+            onChange={changeAddress}
+          >
+            <Label>{props.TextFieldProps.label}</Label>
+            <InputGroup fullWidth>
+              <InputGroup.Prefix>
+                <Wallet className="size-4" aria-hidden="true" />
+              </InputGroup.Prefix>
+              <InputGroup.Input placeholder={props.TextFieldProps.placeholder} autoFocus />
+              <InputGroup.Suffix>
+                <IconButton aria-label="Paste recipient address" onClick={handlePaste}>
+                  <Paste aria-hidden="true" />
+                </IconButton>
+              </InputGroup.Suffix>
+            </InputGroup>
+            {error && <FieldError>{error}</FieldError>}
+          </TextField>
+        )}
+        {isTransfer && (
+          <Checkbox isSelected={acknowledged} onChange={setAcknowledged}>
+            <Checkbox.Content className="items-start">
+              <Checkbox.Control className="mt-0.5 shrink-0">
+                <Checkbox.Indicator />
+              </Checkbox.Control>
+              <Label className="text-sm leading-relaxed">
+                I understand that the recipient will become the owner of this Ownable and I will no longer be able to use it. If I enter an incorrect address, I will lose my Ownable. This transfer cannot be undone.
+              </Label>
+            </Checkbox.Content>
+          </Checkbox>
         )}
       </DialogContent>
       <DialogActions>
@@ -99,9 +117,10 @@ export default function PromptDialog(props: PromptDialogProps) {
         </Button>
         <Button
           variant={props.severity === "error" ? "danger" : "primary"}
+          disabled={isTransfer && !acknowledged}
           onClick={submit}
         >
-          {props.ok || "Ok"}
+          {props.ok || (isTransfer ? "Transfer" : "Ok")}
         </Button>
       </DialogActions>
     </Dialog>

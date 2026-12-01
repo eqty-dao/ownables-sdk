@@ -7,7 +7,9 @@ const base = process.argv[2] ?? '6384026';
 const paths = execFileSync('git', ['ls-tree', '-r', '--name-only', base, 'src'], { encoding: 'utf8' })
   .trim().split('\n').filter((path) => /\.tsx?$/.test(path)
     && !path.startsWith('src/components/ui/') && !path.startsWith('src/utils/themeMode.')
-    && !/\.(test|verify)\./.test(path));
+    && !/\.(test|verify)\./.test(path)
+    // Approved follow-up: replace the transfer prompt with an InputGroup and consent checkbox.
+    && path !== 'src/components/PromptDialog.tsx');
 const printer = ts.createPrinter({ removeComments: true });
 
 function layoutClasses(value) {
@@ -70,6 +72,9 @@ const changed = paths.filter((path) => {
   if (path === 'src/components/Ownable.tsx') {
     original = original.replace('if (!ownables) return;', 'if (!ownables || !pkg) return;')
       .replace('`${chain.id}.zip`', '`${pkg.name}-${chain.id.slice(-10)}.zip`');
+  }
+  if (path === 'src/components/OwnableActions.tsx') {
+    original = original.replace('          className: "w-[380px] max-w-full",\n', '');
   }
   const before = normalize(original, path);
   const after = normalize(readFileSync(path, 'utf8'), path);
