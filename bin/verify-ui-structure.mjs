@@ -76,6 +76,22 @@ const changed = paths.filter((path) => {
   if (path === 'src/components/OwnableActions.tsx') {
     original = original.replace('          className: "w-[380px] max-w-full",\n', '');
   }
+  // Approved follow-up: retain progress content during exit and suppress empty dialogs.
+  if (path === 'src/contexts/Progress.context.tsx') {
+    original = original.replace("    setTitle('');\n    setSteps([]);\n    setCancelLabel(undefined);\n    setOnCancel(undefined);\n", '')
+      .replace('}> = ({ title, steps, open, onClose, cancelLabel, onCancel, isBusy }) => {',
+        '}> = ({ title, steps, open, onClose, cancelLabel, onCancel, isBusy }) => {\n  if (steps.length === 0) return null;')
+      .replace('<Dialog\n      open={open}', '<Dialog\n      open={open}\n      inert={!open}\n      aria-hidden={!open || undefined}');
+  }
+  // Approved follow-up: wait before automatic signatures in the demo wallet.
+  if (path === 'src/utils/E2EWallet.ts') {
+    original = original.replace('  const publicClient = createPublicClient({',
+      '  const signTypedData = walletClient.signTypedData.bind(walletClient);\n'
+      + '  walletClient.signTypedData = async (parameters) => {\n'
+      + '    await new Promise<void>((resolve) => setTimeout(resolve, 2_000));\n'
+      + '    return signTypedData(parameters);\n'
+      + '  };\n\n  const publicClient = createPublicClient({');
+  }
   const before = normalize(original, path);
   const after = normalize(readFileSync(path, 'utf8'), path);
   return before !== after;
