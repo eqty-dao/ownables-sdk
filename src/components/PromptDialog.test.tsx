@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import PromptDialog from "./PromptDialog";
@@ -48,8 +48,10 @@ describe("Ownable transfer confirmation", () => {
     await user.click(screen.getByRole("checkbox"));
     await navigator.clipboard.writeText(recipient);
     await user.click(screen.getByRole("button", { name: "Paste recipient address" }));
-    expect((screen.getByRole("textbox") as HTMLInputElement).value).toBe(recipient);
-    expect((screen.getByRole("checkbox") as HTMLInputElement).checked).toBe(false);
+    await waitFor(() => {
+      expect((screen.getByRole("textbox") as HTMLInputElement).value).toBe(recipient);
+      expect((screen.getByRole("checkbox") as HTMLInputElement).checked).toBe(false);
+    });
     await user.click(screen.getByRole("checkbox"));
     await user.type(screen.getByRole("textbox"), "1");
     expect((screen.getByRole("checkbox") as HTMLInputElement).checked).toBe(false);

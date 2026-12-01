@@ -46,7 +46,7 @@ export function DialogTitle({ className, ...rest }: ComponentPropsWithoutRef<"h2
 }
 
 export function DialogContent({ className, ...rest }: ComponentPropsWithoutRef<"div">) {
-  return <Modal.Body className={cn("px-6 py-4", className)} {...rest} />;
+  return <Modal.Body className={cn("mx-0 px-6 py-4", className)} {...rest} />;
 }
 
 export function DialogContentText({ className, ...rest }: ComponentPropsWithoutRef<"p">) {

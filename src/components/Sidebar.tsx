@@ -18,6 +18,7 @@ import shortId from "@/utils/shortId";
 import { ExternalLink } from "lucide-react";
 import { enqueueSnackbar } from "notistack";
 import { formatUnits } from "viem";
+import { useWalletModalOpen } from "@/hooks/useWalletModalOpen";
 
 interface SidebarProps {
   open: boolean;
@@ -28,6 +29,7 @@ interface SidebarProps {
 
 export default function Sidebar(props: SidebarProps) {
   const { open, onClose, onReset, onFactoryReset } = props;
+  const walletModalOpen = useWalletModalOpen();
   const eventChains = useService("eventChains");
   const eqty = useService("eqty");
   const [anchoring, setAnchoring] = useState(false);
@@ -114,6 +116,9 @@ export default function Sidebar(props: SidebarProps) {
   const resetAllowance = async () => {
     await updateAllowance(0n);
   };
+
+  // Avoid trapping focus behind RainbowKit's account, network or wallet dialog.
+  if (walletModalOpen) return null;
 
   return (
     <>

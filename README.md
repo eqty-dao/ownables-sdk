@@ -183,6 +183,8 @@ Create a .env file in the project root (or use your existing one) and ensure the
 
 RainbowKit requires a WalletConnect Cloud Project ID to enable WalletConnect and to display the full list of popular wallets in the connect modal (MetaMask, Coinbase, Ledger, etc.).
 
+Run `node bin/verify-wallet-modal-focus.mjs` to check wallet/network modal focus on desktop and mobile. It uses a regular frontend with `VITE_E2E=0` and a configured Project ID at `WALLET_CONNECT_BASE_URL` (default `http://127.0.0.1:4391`), plus the existing demo stack at `LETSRUNIT_BASE_URL` (default `http://127.0.0.1:4387`).
+
 1) Go to https://cloud.walletconnect.com/ and create a project.
 2) Copy the Project ID and set it in your .env:
 

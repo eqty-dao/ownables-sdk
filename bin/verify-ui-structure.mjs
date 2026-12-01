@@ -76,6 +76,20 @@ const changed = paths.filter((path) => {
   if (path === 'src/components/OwnableActions.tsx') {
     original = original.replace('          className: "w-[380px] max-w-full",\n', '');
   }
+  // Approved review fix: let RainbowKit own focus while an external wallet modal is open.
+  if (path === 'src/components/LoginDialog.tsx') {
+    original = original.replace("import loginBg from '@/assets/login-bg.jpg';",
+      "import loginBg from '@/assets/login-bg.jpg';\nimport { useWalletModalOpen } from \"@/hooks/useWalletModalOpen\";")
+      .replace('  const { open } = props;',
+        '  const { open } = props;\n  const walletModalOpen = useWalletModalOpen();\n  if (walletModalOpen) return null;');
+  }
+  if (path === 'src/components/Sidebar.tsx') {
+    original = original.replace('import { formatUnits } from "viem";',
+      'import { formatUnits } from "viem";\nimport { useWalletModalOpen } from "@/hooks/useWalletModalOpen";')
+      .replace('  const { open, onClose, onReset, onFactoryReset } = props;',
+        '  const { open, onClose, onReset, onFactoryReset } = props;\n  const walletModalOpen = useWalletModalOpen();')
+      .replace('\n  return (\n', '\n  if (walletModalOpen) return null;\n  return (\n');
+  }
   // Approved follow-up: retain progress content during exit and suppress empty dialogs.
   if (path === 'src/contexts/Progress.context.tsx') {
     original = original.replace("    setTitle('');\n    setSteps([]);\n    setCancelLabel(undefined);\n    setOnCancel(undefined);\n", '')

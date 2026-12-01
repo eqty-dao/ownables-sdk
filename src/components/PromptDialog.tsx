@@ -72,7 +72,7 @@ export default function PromptDialog(props: PromptDialogProps) {
   return (
     <Dialog open={open} onClose={close}>
       <DialogHeader title={props.title} />
-      <DialogContent className="mx-0 space-y-5 pt-0">
+      <DialogContent className="space-y-5 pt-0">
         {props.TextFieldProps && (
           <TextField
             className={props.TextFieldProps.className}

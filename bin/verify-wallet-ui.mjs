@@ -36,6 +36,7 @@ try {
   const desktopBounds = await desktopDialog.boundingBox();
   expect(desktopBounds.width).toBeGreaterThan(800);
   expect(desktopBounds.width).toBeLessThanOrEqual(900);
+  expect(await desktopDialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
   await page.keyboard.press('Escape');
   await expect(desktopDialog).not.toBeVisible();
   await page.screenshot({ path: `${output}/desktop-dark.png`, fullPage: true });
@@ -53,6 +54,7 @@ try {
   expect(mobileBounds.width).toBe(390);
   expect(Math.abs(mobileBounds.y)).toBeLessThan(2);
   expect(mobileBounds.height).toBe(844);
+  expect(await mobileDialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
   await page.screenshot({ path: `${output}/mobile-dialog.png`, fullPage: true });
   await page.getByRole('button', { name: 'Close', exact: true }).click();
   await page.getByRole('button', { name: 'Back', exact: true }).click();
