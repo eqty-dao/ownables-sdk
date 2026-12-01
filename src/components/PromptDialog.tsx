@@ -105,7 +105,7 @@ export default function PromptDialog(props: PromptDialogProps) {
                 <Checkbox.Indicator />
               </Checkbox.Control>
               <Label className="text-sm leading-relaxed">
-                I understand that the recipient will become the owner of this Ownable and I will no longer be able to use it. If I enter an incorrect address, I will lose my Ownable. This transfer cannot be undone.
+                I understand that the recipient will become the owner of this Ownable and I will no longer be able to use it. If I enter an incorrect address, I will lose my Ownable. <strong>This transfer cannot be undone.</strong>
               </Label>
             </Checkbox.Content>
           </Checkbox>
