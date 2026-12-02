@@ -57,7 +57,7 @@ export default function Sidebar(props: SidebarProps) {
   }, [anchoring, eventChains]);
 
   useEffect(() => {
-    if (!open || !isConnected || !eqty?.getAnchorEqtyAllowance) {
+    if (!open || !isConnected || !anchorAddress || !eqty?.getAnchorEqtyAllowance) {
       setAllowance(undefined);
       return;
     }
@@ -80,7 +80,7 @@ export default function Sidebar(props: SidebarProps) {
     return () => {
       alive = false;
     };
-  }, [eqty, isConnected, open, showError]);
+  }, [anchorAddress, eqty, isConnected, open, showError]);
 
   const refreshAllowance = async () => {
     if (!eqty?.getAnchorEqtyAllowance) return;
@@ -178,12 +178,13 @@ export default function Sidebar(props: SidebarProps) {
                 <div className="mt-3 flex items-center gap-2 text-sm text-muted dark:text-foreground">
                   <span>
                     Allowance:{" "}
-                    {allowance === undefined
+                    {!anchorAddress ? "Unavailable" : allowance === undefined
                       ? `Loading ${allowanceSymbol}...`
                       : `${Number(formatUnits(allowance, allowanceDecimals)).toFixed(2)} ${allowanceSymbol}`}
                   </span>
                   <button
                     type="button"
+                    disabled={!anchorAddress}
                     className="font-medium text-accent hover:underline dark:text-accent"
                     onClick={() => setIsAllowanceDialogOpen(true)}
                   >

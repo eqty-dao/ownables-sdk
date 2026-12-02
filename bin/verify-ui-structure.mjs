@@ -88,7 +88,12 @@ const changed = paths.filter((path) => {
       'import { formatUnits } from "viem";\nimport { useWalletModalOpen } from "@/hooks/useWalletModalOpen";')
       .replace('  const { open, onClose, onReset, onFactoryReset } = props;',
         '  const { open, onClose, onReset, onFactoryReset } = props;\n  const walletModalOpen = useWalletModalOpen();')
-      .replace('\n  return (\n', '\n  if (walletModalOpen) return null;\n  return (\n');
+      .replace('\n  return (\n', '\n  if (walletModalOpen) return null;\n  return (\n')
+      // Missing Anchor configuration must not trigger invalid allowance requests.
+      .replace('!open || !isConnected || !eqty?.getAnchorEqtyAllowance', '!open || !isConnected || !anchorAddress || !eqty?.getAnchorEqtyAllowance')
+      .replace('[eqty, isConnected, open, showError]', '[anchorAddress, eqty, isConnected, open, showError]')
+      .replace('{allowance === undefined', '{!anchorAddress ? "Unavailable" : allowance === undefined')
+      .replace('                    type="button"\n', '                    type="button"\n                    disabled={!anchorAddress}\n');
   }
   // Approved follow-up: retain progress content during exit and suppress empty dialogs.
   if (path === 'src/contexts/Progress.context.tsx') {
