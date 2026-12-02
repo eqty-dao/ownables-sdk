@@ -16,5 +16,5 @@ Feature: Potion
     And I click button "Drink" within iframe "Ownable widget"
     And I click button "Drink" within iframe "Ownable widget"
     And I click button "Drink" within iframe "Ownable widget"
-    Then the page contains text "Attempt to drink more than is available"
+    Then dialog "Widget action failed" contains text "Attempt to drink more than is available"
     And text "0" within iframe "Ownable widget" is visible

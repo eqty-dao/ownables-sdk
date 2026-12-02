@@ -15,8 +15,8 @@ Feature: Issue
     And I click button "Robot An adorable robot companion"
     And I click button "Issue an Ownable Create a new ownable from a package"
     And I click button "Potion Drink a colorful potion"
-    Then the page contains button "Robot"
-    And the page does not contain text "Forging Potion"
+    Then the page does not contain text "Forging Potion"
+    And navigation "Ownable list" contains text "Robot"
     And heading "Potion" is visible
 
   @story-20
