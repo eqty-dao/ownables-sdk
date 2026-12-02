@@ -2,9 +2,11 @@ use crate::contract::{execute, query};
 use crate::error::ContractError;
 use crate::msg::QueryMsg;
 use crate::utils::{EmptyApi, EmptyQuerier};
-use crate::{create_env, instantiate, ExecuteMsg, InstantiateMsg};
+use crate::{ExecuteMsg, InstantiateMsg, create_env, instantiate};
+use cosmwasm_std::Uint128;
 use cosmwasm_std::testing::{mock_env, mock_info};
 use cosmwasm_std::{Addr, Binary, MemoryStorage, MessageInfo, OwnedDeps, Response};
+use ownable_std::NFT;
 use std::collections::HashMap;
 use std::marker::PhantomData;
 
@@ -15,7 +17,7 @@ struct CommonTest {
     info: MessageInfo,
     res: Response,
 }
-fn setup_test() -> CommonTest {
+fn setup_test(network: String) -> CommonTest {
     let mut deps = OwnedDeps {
         storage: MemoryStorage::default(),
         api: EmptyApi::default(),
@@ -23,8 +25,15 @@ fn setup_test() -> CommonTest {
         custom_query_type: PhantomData,
     };
     let info = mock_info(PUBLIC_KEY, &[]);
+    let nft = NFT {
+        id: Uint128::one(),
+        network: network.to_string(),
+        address: "nft-contract-address".to_string(),
+        lock_service: None,
+    };
     let msg = InstantiateMsg {
         ownable_id: "2bJ69cFXzS8AJTcCmzjc9oeHZmBrmMVUr8svJ1mTGpho9izYrbZjrMr9q1YwvY".to_string(),
+        nft: Some(nft),
         network_id: 84,
         image: None,
         image_data: None,
@@ -47,7 +56,7 @@ fn test_initialize() {
         deps: _,
         info: _,
         res,
-    } = setup_test();
+    } = setup_test("eip155:1".to_string());
 
     assert_eq!(0, res.messages.len());
     assert_eq!(
@@ -67,7 +76,7 @@ fn test_drink() {
         mut deps,
         info,
         res: _,
-    } = setup_test();
+    } = setup_test("eip155:1".to_string());
     let deps = deps.as_mut();
 
     let msg = ExecuteMsg::Consume { amount: 50 };
@@ -87,7 +96,7 @@ fn test_drink_unauthorized() {
         mut deps,
         mut info,
         res: _,
-    } = setup_test();
+    } = setup_test("eip155:1".to_string());
     let deps = deps.as_mut();
     info.sender = Addr::unchecked("not-the-owner".to_string());
     let msg = ExecuteMsg::Consume { amount: 50 };
@@ -106,7 +115,7 @@ fn test_drink_too_much() {
         mut deps,
         info,
         res: _,
-    } = setup_test();
+    } = setup_test("eip155:1".to_string());
     let deps = deps.as_mut();
     let msg = ExecuteMsg::Consume { amount: 150 };
 
@@ -127,7 +136,7 @@ fn test_transfer() {
         mut deps,
         info,
         res: _,
-    } = setup_test();
+    } = setup_test("eip155:1".to_string());
     let deps = deps.as_mut();
 
     let msg = ExecuteMsg::Transfer {
@@ -152,7 +161,7 @@ fn test_transfer_unauthorized() {
         mut deps,
         mut info,
         res: _,
-    } = setup_test();
+    } = setup_test("eip155:1".to_string());
     let deps = deps.as_mut();
     info.sender = Addr::unchecked("not-the-owner".to_string());
     let msg = ExecuteMsg::Transfer {
@@ -173,7 +182,7 @@ fn test_query_config() {
         deps,
         info: _,
         res: _,
-    } = setup_test();
+    } = setup_test("eip155:1".to_string());
 
     let msg = QueryMsg::GetOwnableConfig {};
     let resp: Binary = query(deps.as_ref(), create_env(), msg).unwrap();
@@ -190,7 +199,7 @@ fn test_query_ownership() {
         deps,
         info: _,
         res: _,
-    } = setup_test();
+    } = setup_test("eip155:1".to_string());
 
     let msg = QueryMsg::GetOwnership {};
     let resp: Binary = query(deps.as_ref(), create_env(), msg).unwrap();
@@ -206,7 +215,7 @@ fn test_query_metadata() {
         deps,
         info: _,
         res: _,
-    } = setup_test();
+    } = setup_test("eip155:1".to_string());
 
     let msg = QueryMsg::GetOwnableMetadata {};
     let resp: Binary = query(deps.as_ref(), create_env(), msg).unwrap();
