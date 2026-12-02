@@ -74,10 +74,7 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
     currentSessionId.current = undefined;
     setVisible(false);
-    setTitle('');
-    setSteps([]);
-    setCancelLabel(undefined);
-    setOnCancel(undefined);
+    // Keep the last content intact while HeroUI plays the exit animation.
   }, [isCurrentSession]);
 
   const open = useCallback((opts: OpenProgressOptions): [ProgressController, LogProgress] => {
@@ -190,9 +187,12 @@ const ProgressModal: React.FC<{
   onCancel?: () => void;
   isBusy?: boolean;
 }> = ({ title, steps, open, onClose, cancelLabel, onCancel, isBusy }) => {
+  if (steps.length === 0) return null;
   return (
     <Dialog
       open={open}
+      inert={!open}
+      aria-hidden={!open || undefined}
       onClose={isBusy ? undefined : onClose}
       aria-labelledby="progress-dialog-title"
       className="sm:w-[min(420px,calc(100vw-32px))]"

@@ -58,6 +58,13 @@ describe("ProgressProvider sessions", () => {
     expect(stepStatus("anchor")).toBe("pending");
   });
 
+  it("does not show an empty progress dialog", () => {
+    let progress!: ProgressApi;
+    renderProvider((value) => { progress = value; });
+    act(() => { openProgress(progress, []); });
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
   it("turns known core completions into done and the next active step", () => {
     let progress!: ProgressApi;
     renderProvider((value) => {

@@ -3,8 +3,8 @@ import { useAccount, useBalance } from "wagmi";
 import { formatUnits } from "viem";
 import useEqtyToken from "@/hooks/useEqtyToken";
 
-const balanceLabelClass = "mb-1 text-xs text-slate-500 dark:text-slate-400";
-const balanceValueClass = "text-2xl font-bold text-slate-900 dark:text-slate-100";
+const balanceLabelClass = "mb-1 text-xs text-muted dark:text-muted";
+const balanceValueClass = "text-2xl font-bold text-foreground dark:text-foreground";
 
 interface WalletBalanceProps {
   /** When false, polling is paused. */

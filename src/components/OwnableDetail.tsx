@@ -104,8 +104,8 @@ export default function OwnableDetail(props: OwnableDetailProps) {
 
   return (
     <Box className="mx-auto lg:max-w-2xl lg:px-8 lg:pt-5">
-      <Box className={cn("lg:mb-6 lg:rounded-2xl lg:border lg:border-slate-200 lg:bg-white lg:p-8 lg:shadow-sm dark:lg:border-[#2a2a2a] dark:lg:bg-[#1a1a1a]")}>
-        <Box className={cn("flex items-center gap-3 border-b border-slate-200 p-4 dark:border-[#2a2a2a] lg:mx-auto lg:mb-6 lg:max-w-125 lg:items-start lg:gap-4 lg:border-b-0 lg:p-0")}>
+      <Box className={cn("lg:mb-6 lg:rounded-2xl lg:border lg:border-separator lg:bg-surface lg:p-8 lg:shadow-sm dark:lg:border-separator dark:lg:bg-surface")}>
+        <Box className={cn("flex items-center gap-3 border-b border-separator p-4 dark:border-separator lg:mx-auto lg:mb-6 lg:max-w-125 lg:items-start lg:gap-4 lg:border-b-0 lg:p-0")}>
           <IconButton aria-label="Back" onClick={onBack} className="shrink-0 lg:hidden">
             <ArrowLeft className="h-5 w-5" />
           </IconButton>

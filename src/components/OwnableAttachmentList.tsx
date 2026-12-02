@@ -3,7 +3,7 @@ import type { TypedAttachment } from "@/interfaces/TypedAttachment";
 import { IconButton } from "@/components/ui";
 import { ChevronDown, ChevronRight, Download } from "lucide-react";
 
-const attachmentChevronClass = "h-4 w-4 shrink-0 text-slate-500 dark:text-slate-400";
+const attachmentChevronClass = "h-4 w-4 shrink-0 text-muted dark:text-muted";
 
 interface OwnableAttachmentListProps {
   attachments: TypedAttachment[];
@@ -42,7 +42,7 @@ export default function OwnableAttachmentList(props: OwnableAttachmentListProps)
 
   if (groupedAttachments.length === 0) {
     return (
-      <p className="text-body text-slate-500 dark:text-slate-400">No attachments yet.</p>
+      <p className="text-body text-muted dark:text-muted">No attachments yet.</p>
     );
   }
 
@@ -55,7 +55,7 @@ export default function OwnableAttachmentList(props: OwnableAttachmentListProps)
         return (
           <div
             key={name}
-            className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-[#2a2a2a] dark:bg-[#1a1a1a]"
+            className="rounded-2xl border border-separator bg-surface p-4 dark:border-separator dark:bg-surface"
           >
             <div className="flex items-center gap-2">
               <button
@@ -71,10 +71,10 @@ export default function OwnableAttachmentList(props: OwnableAttachmentListProps)
                   <ChevronRight className={attachmentChevronClass} />
                 )}
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100">
+                  <p className="truncate text-sm font-semibold text-foreground dark:text-foreground">
                     {name}
                   </p>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                  <p className="text-xs text-muted dark:text-muted">
                     {versions.length === 1 ? "1 version" : `${versions.length} versions`}
                   </p>
                 </div>
@@ -94,9 +94,9 @@ export default function OwnableAttachmentList(props: OwnableAttachmentListProps)
                 {versions.map((version, index) => (
                   <li
                     key={`${version.cid}-${index}`}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50 px-3 py-2 dark:bg-slate-900/60"
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-surface-secondary px-3 py-2 dark:bg-surface/60"
                   >
-                    <code className="text-xs text-slate-600 dark:text-slate-300">
+                    <code className="text-xs text-muted dark:text-foreground">
                       {version.cid}
                     </code>
                     <IconButton

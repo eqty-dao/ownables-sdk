@@ -9,6 +9,7 @@ import {
 } from "@/components/ui";
 import WalletConnectControls from './WalletConnectControls';
 import loginBg from '@/assets/login-bg.jpg';
+import { useWalletModalOpen } from "@/hooks/useWalletModalOpen";
 
 interface LoginDialogProps {
   open: boolean;
@@ -16,6 +17,10 @@ interface LoginDialogProps {
 
 export default function LoginDialog(props: LoginDialogProps) {
   const { open } = props;
+  const walletModalOpen = useWalletModalOpen();
+
+  // RainbowKit owns focus until its external wallet dialog closes.
+  if (walletModalOpen) return null;
 
   return (
     <Dialog open={open} className="max-w-125 border-none">

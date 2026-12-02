@@ -9,8 +9,8 @@ const modeButton = cva(
   {
     variants: {
       active: {
-        true: "border-indigo-600 bg-indigo-50 text-indigo-700 dark:border-indigo-500 dark:bg-indigo-950/20 dark:text-indigo-300",
-        false: "border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-[#333333] dark:bg-transparent dark:text-slate-300 dark:hover:bg-[#252525]",
+        true: "border-accent bg-accent-soft text-accent dark:border-accent dark:bg-accent-soft dark:text-accent",
+        false: "border-separator bg-surface text-foreground hover:bg-surface-secondary dark:border-separator dark:bg-transparent dark:text-foreground dark:hover:bg-surface-secondary",
       },
     },
     defaultVariants: { active: false },

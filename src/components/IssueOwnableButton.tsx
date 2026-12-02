@@ -8,8 +8,8 @@ const issueOwnableButton = cva(
   {
     variants: {
       selected: {
-        true: "border-indigo-500 bg-indigo-50 shadow-md dark:bg-indigo-950/30",
-        false: "border-slate-300 bg-white hover:border-indigo-400 dark:border-[#333333] dark:bg-slate-800/60 dark:hover:border-indigo-500",
+        true: "border-accent bg-accent-soft shadow-md dark:bg-accent-soft",
+        false: "border-separator bg-surface hover:border-indigo-400 dark:border-separator dark:bg-surface-secondary dark:hover:border-accent",
       },
       dimmed: {
         true: "cursor-not-allowed opacity-40",
@@ -34,14 +34,14 @@ export default function IssueOwnableButton({ selected, disabled, onClick }: Issu
       disabled={disabled}
       className={cn(issueOwnableButton({ selected, dimmed: disabled }))}
     >
-      <div className={cn("flex h-16 w-16 shrink-0 items-center justify-center rounded-[14px] bg-linear-to-br from-indigo-100 to-purple-100 transition-all hover:from-indigo-200 hover:to-purple-200 dark:from-indigo-900/30 dark:to-purple-900/30 dark:hover:from-indigo-800/40 dark:hover:to-purple-800/40")}>
-        <Plus className="h-8 w-8 text-indigo-600 dark:text-indigo-400" />
+      <div className={cn("flex h-16 w-16 shrink-0 items-center justify-center rounded-[14px] bg-accent-soft transition-all")}>
+        <Plus className="h-8 w-8 text-accent dark:text-accent" />
       </div>
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">
+        <p className="text-sm font-semibold text-foreground dark:text-foreground">
           Issue an Ownable
         </p>
-        <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+        <p className="text-xs font-medium text-muted dark:text-muted">
           Create a new ownable from a package
         </p>
       </div>

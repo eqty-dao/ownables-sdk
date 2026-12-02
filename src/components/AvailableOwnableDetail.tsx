@@ -18,11 +18,11 @@ interface AvailableOwnableDetailProps {
 }
 
 const primaryButton = cva(
-  "w-full rounded-xl bg-indigo-600 px-6 py-3 font-semibold text-white transition-colors hover:bg-indigo-700 active:bg-indigo-800 lg:py-4 lg:text-lg"
+  "w-full rounded-xl bg-accent px-6 py-3 font-semibold text-white transition-colors hover:bg-accent-hover active:bg-accent-hover lg:py-4 lg:text-lg"
 );
 
 const secondaryButton = cva(
-  "w-full rounded-xl border border-slate-300 bg-white px-6 py-3 font-semibold text-slate-700 transition-colors hover:bg-slate-50 active:bg-slate-100 dark:border-[#343434] dark:bg-[#202020] dark:text-slate-100 dark:hover:bg-[#262626] dark:active:bg-[#2c2c2c] lg:py-4 lg:text-lg"
+  "w-full rounded-xl border border-separator bg-surface px-6 py-3 font-semibold text-foreground transition-colors hover:bg-surface-secondary active:bg-surface-secondary dark:border-separator dark:bg-surface dark:text-foreground dark:hover:bg-surface-secondary dark:active:bg-surface-secondary lg:py-4 lg:text-lg"
 );
 
 const issuerLink = cva("font-mono link-primary hover:underline");
@@ -43,8 +43,8 @@ export default function AvailableOwnableDetail({
 
   return (
     <Box className="mx-auto lg:max-w-2xl lg:px-8 lg:pt-5">
-      <Box className={cn("lg:mb-6 lg:rounded-2xl lg:border lg:border-slate-200 lg:bg-white lg:p-8 lg:shadow-sm dark:lg:border-[#2a2a2a] dark:lg:bg-[#1a1a1a]")}>
-        <Box className={cn("flex items-center gap-3 border-b border-slate-200 p-4 dark:border-[#2a2a2a] lg:mx-auto lg:mb-6 lg:max-w-125 lg:items-start lg:gap-4 lg:border-b-0 lg:p-0")}>
+      <Box className={cn("lg:mb-6 lg:rounded-2xl lg:border lg:border-separator lg:bg-surface lg:p-8 lg:shadow-sm dark:lg:border-separator dark:lg:bg-surface")}>
+        <Box className={cn("flex items-center gap-3 border-b border-separator p-4 dark:border-separator lg:mx-auto lg:mb-6 lg:max-w-125 lg:items-start lg:gap-4 lg:border-b-0 lg:p-0")}>
           <IconButton aria-label="Back" onClick={onBack} className="shrink-0 lg:hidden">
             <ArrowLeft className="h-5 w-5" />
           </IconButton>
@@ -82,7 +82,7 @@ export default function AvailableOwnableDetail({
           ) : null}
         </Box>
 
-        <Box className="relative mx-4 overflow-hidden rounded-2xl bg-slate-100 dark:bg-[#202020] lg:mx-auto lg:mb-6 lg:max-w-125" style={{ aspectRatio: "3 / 4" }}>
+        <Box className="relative mx-4 overflow-hidden rounded-2xl bg-surface-secondary dark:bg-surface lg:mx-auto lg:mb-6 lg:max-w-125" style={{ aspectRatio: "3 / 4" }}>
           {ownable.package.thumbnailUrl ? (
             <img src={ownable.package.thumbnailUrl} alt={ownable.title} className="h-full w-full object-cover" />
           ) : (
@@ -91,7 +91,7 @@ export default function AvailableOwnableDetail({
                 size="lg"
                 variant="brand"
                 className="rounded-[20px]"
-                icon={<BoxIcon aria-label="No image" className="h-12 w-12 text-indigo-400 dark:text-indigo-300" />}
+                icon={<BoxIcon aria-label="No image" className="h-12 w-12 text-indigo-400 dark:text-accent" />}
               />
             </div>
           )}
@@ -125,7 +125,7 @@ export default function AvailableOwnableDetail({
         {ownable.description ? (
           <p className="text-body">{ownable.description}</p>
         ) : (
-          <p className="text-body text-slate-500 dark:text-slate-400">
+          <p className="text-body text-muted dark:text-muted">
             This ownable is available on the Hub and can be imported into this wallet.
           </p>
         )}

@@ -1,4 +1,5 @@
 import { Alert, IconButton, Tag } from "@/components/ui";
+import { Chip } from "@heroui/react/chip";
 import logo from "@/assets/logo.svg";
 import { Menu as MenuIcon, TriangleAlert as WarningIcon } from "lucide-react";
 import { cva } from "class-variance-authority";
@@ -26,7 +27,7 @@ const warningStrip = cva(
   }
 );
 
-const toolbarIconButton = cva("relative text-white hover:bg-white/20");
+const toolbarIconButton = cva("relative text-white hover:bg-surface/20");
 const toolbarTagClass = "hidden px-3 py-1.5 font-semibold lg:inline-flex";
 
 export default function AppToolbar({
@@ -50,7 +51,7 @@ export default function AppToolbar({
           Please switch to <strong>Base</strong> or <strong>Base Sepolia</strong> to use this application.
         </Alert>
       )}
-      <header className="relative z-10 bg-linear-to-r from-sky-500 to-indigo-600 px-4 py-3 shadow-lg sm:px-6">
+      <header className="sticky top-0 z-10 bg-accent px-4 py-3 shadow-lg sm:px-6">
         <div className="flex items-center justify-between gap-3">
           <img
             src={logo}
@@ -59,7 +60,9 @@ export default function AppToolbar({
           />
           <div className="flex items-center gap-2">
             {isConnected && chainId === BASE_SEPOLIA_CHAIN_ID && (
-              <Tag color="warning" value="Testnet" className={toolbarTagClass} />
+              <Chip variant="secondary" color="accent" className="hidden lg:inline-flex">
+                Testnet
+              </Chip>
             )}
             {isHubAvailable === false && (
               <Tag

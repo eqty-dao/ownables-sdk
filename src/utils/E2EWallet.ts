@@ -43,6 +43,13 @@ export function createE2EViemClients(chainId: number): {
     transport: http(rpcUrl),
   }) as WalletClient;
 
+  // Give automatic demo signatures the visible waiting step of a real wallet.
+  const signTypedData = walletClient.signTypedData.bind(walletClient);
+  walletClient.signTypedData = async (parameters) => {
+    await new Promise<void>((resolve) => setTimeout(resolve, 2_000));
+    return signTypedData(parameters);
+  };
+
   const publicClient = createPublicClient({
     chain,
     transport: http(rpcUrl),

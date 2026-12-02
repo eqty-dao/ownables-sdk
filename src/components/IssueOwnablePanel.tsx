@@ -20,7 +20,7 @@ const BriefcasePlus = createLucideIcon("briefcase-plus", [
 ]);
 
 const actionButton = cva(
-  "inline-flex flex-1 items-center justify-center gap-2 rounded-[14px] border border-gray-200 bg-white px-4 py-4 text-sm font-medium text-slate-900 transition-colors hover:border-indigo-500 hover:shadow-md dark:border-[#333333] dark:bg-[#252525] dark:text-slate-100 dark:hover:border-indigo-500",
+  "inline-flex w-full flex-1 items-center justify-center gap-2 rounded-[14px] border border-gray-200 bg-surface px-4 py-4 text-sm font-medium text-foreground transition-colors hover:border-accent hover:shadow-md dark:border-separator dark:bg-surface dark:text-foreground dark:hover:border-accent",
   {
     variants: {
       disabled: {
@@ -35,7 +35,7 @@ const actionButton = cva(
 );
 
 const packageCard = cva(
-  "flex w-full items-center justify-between p-4 rounded-xl border border-gray-200 dark:border-[#333333] bg-white dark:bg-[#252525] hover:border-indigo-500 dark:hover:border-indigo-500 hover:shadow-md transition-all text-left group lg:flex-col lg:items-start lg:justify-start"
+  "flex w-full items-center justify-between p-4 rounded-xl border border-gray-200 dark:border-separator bg-surface dark:bg-surface hover:border-accent dark:hover:border-accent hover:shadow-md transition-all text-left group lg:flex-col lg:items-start lg:justify-start"
 );
 
 interface IssueOwnablePanelProps {
@@ -175,17 +175,17 @@ export default function IssueOwnablePanel(props: IssueOwnablePanelProps) {
   return (
     <>
       {/* Mobile header */}
-      <div className="flex items-center gap-2 border-b border-slate-200 p-4 dark:border-[#2a2a2a] lg:hidden">
+      <div className="flex items-center gap-2 border-b border-separator p-4 dark:border-separator lg:hidden">
         <IconButton aria-label="Back" onClick={onBack}>
           <ArrowLeft className="h-5 w-5" />
         </IconButton>
-        <h2 className="text-xl font-bold text-slate-900 dark:text-white">Issue an Ownable</h2>
+        <h2 className="text-xl font-bold text-foreground dark:text-white">Issue an Ownable</h2>
       </div>
 
       <Box className="lg:mx-auto lg:max-w-2xl lg:px-8 py-5">
-        <Box className={cn("p-4 lg:rounded-2xl lg:border lg:border-slate-200 lg:bg-white lg:p-8 lg:shadow-sm dark:lg:border-[#2a2a2a] dark:lg:bg-[#1a1a1a]")}>
+        <Box className={cn("p-4 lg:rounded-2xl lg:border lg:border-separator lg:bg-surface lg:p-8 lg:shadow-sm dark:lg:border-separator dark:lg:bg-surface")}>
           {/* Heading — desktop only */}
-          <h2 className="mb-6 hidden text-2xl font-bold text-slate-900 dark:text-white lg:block">
+          <h2 className="mb-6 hidden text-2xl font-bold text-foreground dark:text-white lg:block">
             Issue an Ownable
           </h2>
 
@@ -197,7 +197,7 @@ export default function IssueOwnablePanel(props: IssueOwnablePanelProps) {
               onClick={importAll}
               disabled={!hasPackageService}
             >
-              <FolderUp size={20} className="text-slate-600 dark:text-slate-400" />
+              <FolderUp size={20} className="text-muted dark:text-muted" />
               <span>Upload<span className="hidden md:inline"> Package</span></span>
             </Button>
             <Button
@@ -206,7 +206,7 @@ export default function IssueOwnablePanel(props: IssueOwnablePanelProps) {
               onClick={onCreate}
               disabled={!hasBuilder}
             >
-              <BriefcasePlus aria-hidden="true" size={20} className="text-slate-600 dark:text-slate-400" />
+              <BriefcasePlus aria-hidden="true" size={20} className="text-muted dark:text-muted" />
               <span>Create Dossier</span>
             </Button>
             {onImportOwnable && (
@@ -216,14 +216,14 @@ export default function IssueOwnablePanel(props: IssueOwnablePanelProps) {
                 onClick={importOwnable}
                 disabled={!hasPackageService}
               >
-                <FileArchive aria-hidden="true" size={20} className="text-slate-600 dark:text-slate-400" />
+                <FileArchive aria-hidden="true" size={20} className="text-muted dark:text-muted" />
                 <span>Import Ownable</span>
               </Button>
             )}
           </div>
 
           {/* Section label */}
-          <h3 className="mb-4 text-xs font-semibold uppercase tracking-[0.05em] text-slate-500 dark:text-slate-400">
+          <h3 className="mb-4 text-xs font-semibold uppercase tracking-[0.05em] text-muted dark:text-muted">
             Available Packages
           </h3>
 
@@ -253,29 +253,29 @@ export default function IssueOwnablePanel(props: IssueOwnablePanelProps) {
                 >
                   {/* Icon + chevron row — desktop only */}
                   <div className="hidden w-full items-center justify-between lg:flex">
-                    <div className={cn("flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-linear-to-br from-indigo-100 to-purple-100 dark:from-indigo-900/30 dark:to-purple-900/30")}>
-                      <Package size={20} className="text-indigo-500 dark:text-indigo-400" />
+                    <div className={cn("flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-accent-soft")}>
+                      <Package size={20} className="text-accent dark:text-accent" />
                     </div>
-                    <ChevronRight size={20} className="text-slate-300 dark:text-slate-600" />
+                    <ChevronRight size={20} className="text-slate-300 dark:text-muted" />
                   </div>
                   {/* Text block */}
                   <div className="min-w-0 w-full flex-1 lg:mt-2 lg:flex-none">
                     <div className="flex items-center gap-2">
-                      <p className="truncate text-sm font-semibold leading-5 text-slate-900 dark:text-slate-100">
+                      <p className="truncate text-sm font-semibold leading-5 text-foreground dark:text-foreground">
                         {pkg.title}
                       </p>
                       {version && (
-                        <span className={cn("shrink-0 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-600 dark:bg-slate-700/40 dark:text-slate-300")}>
+                        <span className={cn("shrink-0 rounded bg-surface-secondary px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-muted dark:bg-slate-700/40 dark:text-foreground")}>
                           v{version}
                         </span>
                       )}
                     </div>
-                    <p className="truncate text-xs font-medium leading-4 text-slate-500 dark:text-slate-400">
+                    <p className="truncate text-xs font-medium leading-4 text-muted dark:text-muted">
                       {pkg.description}
                     </p>
                   </div>
                   {/* Chevron — mobile only */}
-                  <ChevronRight size={20} className="shrink-0 text-slate-300 dark:text-slate-600 lg:hidden" />
+                  <ChevronRight size={20} className="shrink-0 text-slate-300 dark:text-muted lg:hidden" />
                 </Button>
                 );
               })

@@ -24,7 +24,7 @@ enum DataView {
 }
 
 const railBlock = cva(
-  "hidden w-[calc(45%-58px)] truncate border border-slate-200 z-1 bg-white px-4 py-2 text-xs dark:border-slate-700 dark:bg-slate-900 md:block",
+  "hidden w-[calc(45%-58px)] truncate border border-separator z-1 bg-surface px-4 py-2 text-xs dark:border-separator dark:bg-surface md:block",
   {
     variants: {
       edge: {
@@ -50,8 +50,8 @@ export default function EventCard(props: EventCardProps) {
           <strong>Previous: </strong> {shortId(event.previous?.hex ?? "", 30)}
         </div>
       )}
-      <Card key={event.hash.base58} className={cn("mb-3 overflow-x-scroll rounded-br-lg rounded-tl-lg border border-slate-200 shadow-sm dark:border-slate-700 dark:bg-slate-900 md:mb-0")}>
-        <CardContent className="space-y-2 p-4 pb-0 text-xs text-slate-800 dark:text-slate-200">
+      <Card key={event.hash.base58} className={cn("mb-3 overflow-x-scroll rounded-br-lg rounded-tl-lg border border-separator shadow-sm dark:border-separator dark:bg-surface md:mb-0")}>
+        <CardContent className="space-y-2 p-4 pb-0 text-xs text-foreground dark:text-foreground">
           <div>
             <strong>Timestamp: </strong>
             {event.timestamp ? new Date(event.timestamp).toString() : ""}
@@ -84,7 +84,7 @@ export default function EventCard(props: EventCardProps) {
                 )}
               </>
             ) : (
-              <span className="text-slate-500 dark:text-slate-400">
+              <span className="text-muted dark:text-muted">
                 {props.anchorLookupComplete ? "No indexed anchor" : "Not anchored"}
               </span>
             )}
@@ -106,7 +106,7 @@ export default function EventCard(props: EventCardProps) {
               <pre className="base64 mb-0">{event.data.base64}</pre>
             )}
             {dataView === DataView.JSON && (
-              <pre className={cn("mt-2 mb-0 overflow-x-auto whitespace-pre-wrap break-all rounded-lg bg-slate-50 p-3 text-[11px] leading-5 text-slate-700 dark:bg-slate-950 dark:text-slate-200")}>
+              <pre className={cn("mt-2 mb-0 overflow-x-auto whitespace-pre-wrap break-all rounded-lg bg-surface-secondary p-3 text-[11px] leading-5 text-foreground dark:bg-slate-950 dark:text-foreground")}>
                 {JSON.stringify(event.parsedData ? event.parsedData : event.data, null, 2)}
               </pre>
             )}

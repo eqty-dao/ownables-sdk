@@ -18,6 +18,7 @@ import shortId from "@/utils/shortId";
 import { ExternalLink } from "lucide-react";
 import { enqueueSnackbar } from "notistack";
 import { formatUnits } from "viem";
+import { useWalletModalOpen } from "@/hooks/useWalletModalOpen";
 
 interface SidebarProps {
   open: boolean;
@@ -28,6 +29,7 @@ interface SidebarProps {
 
 export default function Sidebar(props: SidebarProps) {
   const { open, onClose, onReset, onFactoryReset } = props;
+  const walletModalOpen = useWalletModalOpen();
   const eventChains = useService("eventChains");
   const eqty = useService("eqty");
   const [anchoring, setAnchoring] = useState(false);
@@ -55,7 +57,7 @@ export default function Sidebar(props: SidebarProps) {
   }, [anchoring, eventChains]);
 
   useEffect(() => {
-    if (!open || !isConnected || !eqty?.getAnchorEqtyAllowance) {
+    if (!open || !isConnected || !anchorAddress || !eqty?.getAnchorEqtyAllowance) {
       setAllowance(undefined);
       return;
     }
@@ -78,7 +80,7 @@ export default function Sidebar(props: SidebarProps) {
     return () => {
       alive = false;
     };
-  }, [eqty, isConnected, open, showError]);
+  }, [anchorAddress, eqty, isConnected, open, showError]);
 
   const refreshAllowance = async () => {
     if (!eqty?.getAnchorEqtyAllowance) return;
@@ -114,6 +116,9 @@ export default function Sidebar(props: SidebarProps) {
   const resetAllowance = async () => {
     await updateAllowance(0n);
   };
+
+  // Avoid trapping focus behind RainbowKit's account, network or wallet dialog.
+  if (walletModalOpen) return null;
 
   return (
     <>
@@ -155,31 +160,32 @@ export default function Sidebar(props: SidebarProps) {
           )}
 
           {isConnected && (
-            <Box className="mb-8 flex items-center justify-between rounded-xl border border-black/10 p-4 dark:border-[#333333]">
+            <Box className="mb-8 flex items-center justify-between rounded-xl border border-black/10 p-4 dark:border-separator">
               <Box className="pr-4">
-                <p className="text-base font-medium text-slate-900 dark:text-slate-100">Anchor events</p>
+                <p className="text-base font-medium text-foreground dark:text-foreground">Anchor events</p>
                 {anchorAddress && basescanUrl ? (
                   <Link
                     href={basescanUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-mono text-xs text-indigo-600 hover:underline dark:text-indigo-400"
+                    className="font-mono text-xs text-accent hover:underline dark:text-accent"
                   >
                     {shortId(anchorAddress, 10)} <ExternalLink size={12} className="inline" style={{ verticalAlign: '-1px' }} />
                   </Link>
                 ) : (
-                  <p className="text-xs text-slate-500 dark:text-slate-400">Enable event anchoring</p>
+                  <p className="text-xs text-muted dark:text-muted">Enable event anchoring</p>
                 )}
-                <div className="mt-3 flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
+                <div className="mt-3 flex items-center gap-2 text-sm text-muted dark:text-foreground">
                   <span>
                     Allowance:{" "}
-                    {allowance === undefined
+                    {!anchorAddress ? "Unavailable" : allowance === undefined
                       ? `Loading ${allowanceSymbol}...`
                       : `${Number(formatUnits(allowance, allowanceDecimals)).toFixed(2)} ${allowanceSymbol}`}
                   </span>
                   <button
                     type="button"
-                    className="font-medium text-indigo-600 hover:underline dark:text-indigo-400"
+                    disabled={!anchorAddress}
+                    className="font-medium text-accent hover:underline dark:text-accent"
                     onClick={() => setIsAllowanceDialogOpen(true)}
                   >
                     change

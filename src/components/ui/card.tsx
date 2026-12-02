@@ -1,12 +1,15 @@
 import { forwardRef, type ComponentPropsWithoutRef } from "react";
 
+import { Card as HeroCard } from "@heroui/react/card";
+import { cn } from "@/utils/cn";
+
 type CardBlockProps = ComponentPropsWithoutRef<"div">;
 
-export const Card = forwardRef<HTMLDivElement, CardBlockProps>(function Card({ children, ...rest }, ref) {
+export const Card = forwardRef<HTMLDivElement, CardBlockProps>(function Card({ children, className, ...rest }, ref) {
   return (
-    <div ref={ref} {...rest}>
+    <HeroCard ref={ref} className={cn("gap-0 p-0", className)} {...rest}>
       {children}
-    </div>
+    </HeroCard>
   );
 });
 

@@ -37,6 +37,8 @@ In the project directory, you can run:
 Runs the app in the development mode. Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
 The page will reload if you make edits. You will also see any lint errors in the console.
 
+If filesystem events are unavailable in a worktree or sandbox, use `VITE_USE_POLLING=1 yarn start` to enable file polling.
+
 ### `yarn test:e2e`
 
 Runs all Cucumber-based end-to-end tests against the shared local E2E stack.
@@ -180,6 +182,8 @@ Create a .env file in the project root (or use your existing one) and ensure the
 - VITE_WALLETCONNECT_PROJECT_ID
 
 RainbowKit requires a WalletConnect Cloud Project ID to enable WalletConnect and to display the full list of popular wallets in the connect modal (MetaMask, Coinbase, Ledger, etc.).
+
+Run `node bin/verify-wallet-modal-focus.mjs` to check wallet/network modal focus on desktop and mobile. It uses a regular frontend with `VITE_E2E=0` and a configured Project ID at `WALLET_CONNECT_BASE_URL` (default `http://127.0.0.1:4391`), plus the existing demo stack at `LETSRUNIT_BASE_URL` (default `http://127.0.0.1:4387`).
 
 1) Go to https://cloud.walletconnect.com/ and create a project.
 2) Copy the Project ID and set it in your .env:

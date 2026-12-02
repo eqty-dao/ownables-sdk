@@ -12,9 +12,9 @@ export default function WalletAddress() {
 
   return (
     <Box>
-      <p className="mb-1 text-xs text-slate-500 dark:text-slate-400">Address</p>
+      <p className="mb-1 text-xs text-muted dark:text-muted">Address</p>
       <div className="flex items-center gap-2">
-        <p className="font-mono text-sm text-slate-900 dark:text-slate-100">{shortAddress}</p>
+        <p className="font-mono text-sm text-foreground dark:text-foreground">{shortAddress}</p>
         <Button
           variant="ghost"
           onClick={copyAddress}

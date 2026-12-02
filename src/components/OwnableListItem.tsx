@@ -16,11 +16,11 @@ const itemCard = cva(
       kind: {
         imported: "",
         available:
-          "border-slate-200 bg-white hover:border-slate-300 hover:shadow-sm dark:border-[#2a2a2a] dark:bg-[#252525] dark:hover:border-[#333333]",
+          "border-separator bg-surface hover:border-separator hover:shadow-sm dark:border-separator dark:bg-surface dark:hover:border-separator",
       },
       selected: {
-        true: "border-indigo-500 bg-indigo-50 shadow-md dark:bg-indigo-950/30",
-        false: "border-slate-200 bg-white hover:border-slate-300 hover:shadow-sm dark:border-[#2a2a2a] dark:bg-[#252525] dark:hover:border-[#333333]",
+        true: "border-accent bg-accent-soft shadow-md dark:bg-accent-soft",
+        false: "border-separator bg-surface hover:border-separator hover:shadow-sm dark:border-separator dark:bg-surface dark:hover:border-separator",
       },
       consumeIntent: {
         none: "",
@@ -38,7 +38,7 @@ const itemCard = cva(
 );
 
 const itemTileClass = "flex-shrink-0 overflow-hidden rounded-[14px] border-transparent";
-const fallbackIconClass = "h-8 w-8 text-indigo-400 dark:text-indigo-300";
+const fallbackIconClass = "h-8 w-8 text-indigo-400 dark:text-accent";
 
 interface ImportedOwnableListItemProps {
   kind: "imported";
@@ -138,12 +138,12 @@ export default function OwnableListItem(props: OwnableListItemProps) {
           </Tile>
 
           <Box className="min-w-0 flex-1">
-            <p className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100">
+            <p className="truncate text-sm font-semibold text-foreground dark:text-foreground">
               {props.title}
             </p>
 
             {shortIssuer ? (
-              <p className="mt-0.5 truncate text-xs font-medium text-slate-500 dark:text-slate-400">
+              <p className="mt-0.5 truncate text-xs font-medium text-muted dark:text-muted">
                 {shortIssuer}
               </p>
             ) : null}
@@ -207,11 +207,11 @@ export default function OwnableListItem(props: OwnableListItemProps) {
         </Tile>
 
         <Box className="min-w-0 flex-1">
-          <p className="mb-0.5 truncate text-sm font-semibold text-slate-900 dark:text-slate-100">
+          <p className="mb-0.5 truncate text-sm font-semibold text-foreground dark:text-foreground">
             {metadata.name}
           </p>
           {shortIssuer && (
-            <p className="truncate text-xs font-medium text-slate-500 dark:text-slate-400">
+            <p className="truncate text-xs font-medium text-muted dark:text-muted">
               {shortIssuer}
             </p>
           )}

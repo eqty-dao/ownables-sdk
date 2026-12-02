@@ -170,8 +170,8 @@ export default function OwnableList({
             className="flex w-full items-center justify-between px-1 text-left"
             onClick={() => setShowArchived((current) => !current)}
           >
-            <span className="text-sm font-semibold text-slate-900 dark:text-slate-100">Archived</span>
-            <span className="flex items-center gap-2 text-xs font-medium text-slate-500 dark:text-slate-400">
+            <span className="text-sm font-semibold text-foreground dark:text-foreground">Archived</span>
+            <span className="flex items-center gap-2 text-xs font-medium text-muted dark:text-muted">
               {archivedOwnablesCount}
               {showArchived ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
             </span>

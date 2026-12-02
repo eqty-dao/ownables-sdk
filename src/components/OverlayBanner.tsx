@@ -8,7 +8,7 @@ interface OverlayBannerProps {
 export function OverlayBanner({ icon, title }: OverlayBannerProps) {
   return (
     <div
-      className="absolute inset-0 z-10 flex items-center justify-center overflow-hidden bg-white/60 backdrop-blur-sm dark:bg-slate-900/50"
+      className="absolute inset-0 z-10 flex items-center justify-center overflow-hidden bg-surface/60 backdrop-blur-sm dark:bg-surface/50"
       style={{ cursor: "default", userSelect: "none" }}
     >
       <div className="w-full text-center">
