@@ -22,7 +22,7 @@ packages.
 In the wallet, click the ＋ icon at the bottom right. This will open an action menu in which we can choose to import a
 new Ownable from a file and select a zipped package. The packages are located in the `ownables` folder.
 
-Please read the [documentation](https://docs.ltonetwork.com/ownables/what-are-ownables) to learn more about Ownables.
+Please read the [documentation](https://docs.ownables.me/) to learn more about Ownables.
 
 # SDK Wallet
 
