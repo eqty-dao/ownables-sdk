@@ -1,3 +1,4 @@
+import type { NftForgeOptions } from "@/hooks/useOwnables";
 import { EventChain } from "eqty-core";
 import type { ReconciledPublicEvent, ReplayAttemptResult } from "@ownables/core";
 import { TypedOwnableInfo } from "@/interfaces/TypedOwnableInfo";
@@ -54,7 +55,7 @@ interface MainSectionProps {
   onImportOwnable?: (pkg: TypedPackage) => Promise<void>;
   onArchiveAvailable: (entryId: string) => void;
   onError: (title: string, message: string) => void;
-  onForge: (pkg: TypedPackage) => void;
+  onForge: (pkg: TypedPackage, binding?: NftForgeOptions) => void;
   onCreate: () => void;
   packageRefreshToken?: number;
   publicEventReplayById?: Record<string, ReplayAttemptResult | undefined>;

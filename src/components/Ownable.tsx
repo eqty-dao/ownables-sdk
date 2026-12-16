@@ -1,3 +1,4 @@
+import { useNftConfirmation } from "@/hooks/useNftConfirmation";
 import { ChangeEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { EventChain } from "eqty-core";
 import type { ReconciledPublicEvent, ReplayAttemptResult } from "@ownables/core";
@@ -51,6 +52,7 @@ export default function Ownable(props: OwnableProps) {
     return maybePackageInfo(packages, packageCid, uniqueMessageHash);
   }, [packages, packageCid, uniqueMessageHash]);
 
+  const confirmNft = useNftConfirmation();
   const {
     iframeRef,
     info,
@@ -59,6 +61,8 @@ export default function Ownable(props: OwnableProps) {
     isConsumed,
     isClosed,
     isTransferred,
+    nftTransferEnabled,
+    nftOwnership,
     execute,
     onLoad,
   } = useOwnableState(
@@ -67,7 +71,8 @@ export default function Ownable(props: OwnableProps) {
     props.onError,
     !!props.archived,
     publicEventReplay,
-    props.onPublicEventsChanged
+    props.onPublicEventsChanged,
+    confirmNft
   );
 
   const { transfer } = useOwnableTransfer(chain, pkg, execute, props.onTransferred);
@@ -259,6 +264,8 @@ export default function Ownable(props: OwnableProps) {
         isConsumed={isConsumed}
         isClosed={isClosed}
         isTransferred={isTransferred}
+        nftTransferEnabled={nftTransferEnabled}
+        nftOwnership={nftOwnership}
         trackedPublicEvents={props.trackedPublicEvents}
         archived={props.archived}
         isHubAvailable={props.isHubAvailable}

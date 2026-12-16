@@ -13,7 +13,7 @@ import type { PublicClient, WalletClient } from "viem";
 import { verifyTypedData } from "viem";
 import { createE2EViemClients } from "@/utils/E2EWallet";
 import { EQTYService } from "@ownables/adapter-viem";
-import { AnchorValidationService, EventChainService, OwnableService, PollingService, PublicEventReplayService } from "@ownables/core";
+import { AnchorValidationService, EventChainService, NftFlowService, OwnableService, PollingService, PublicEventReplayService } from "@ownables/core";
 import type { AnchorProvider, KVStore } from "@ownables/core";
 import { BuilderService } from "@ownables/builder";
 
@@ -39,6 +39,7 @@ export interface ServiceMap {
   polling: PollingService;
   builder: BuilderService;
   hub: HubService;
+  nft: NftFlowService;
 }
 
 export type ServiceKey = keyof ServiceMap;
@@ -177,6 +178,21 @@ export default class ServiceContainer {
         });
       }
     );
+
+    this.register("nft", async (c) => {
+      const hub = await c.get("hub");
+      return new NftFlowService({
+        ownables: await c.get("ownables"),
+        eventChains: await c.get("eventChains"),
+        store: await c.get("idb"),
+        adapter: (await c.get("eqty")).nft,
+        async publish(content, filename, ownableId) {
+          const result = await hub.uploadOwnable(content, filename);
+          if (result.ownableId !== ownableId) throw new Error("Hub returned another Ownable");
+          await hub.waitForPublishedOwnable(ownableId);
+        },
+      });
+    });
 
     this.register(
       "polling",

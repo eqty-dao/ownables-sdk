@@ -1,6 +1,7 @@
-import { useEffect } from "react";
+import type { NftForgeOptions } from "@/hooks/useOwnables";
+import { useEffect, useState } from "react";
 import { TypedPackage, TypedPackageStub } from "@/interfaces/TypedPackage";
-import { Box, Button, IconButton, Skeleton } from "@/components/ui";
+import { Box, Button, IconButton, TextField, Skeleton } from "@/components/ui";
 import { ArrowLeft, ChevronRight, createLucideIcon, FileArchive, FolderUp, Package } from "lucide-react";
 import { useService } from "@/hooks/useService";
 import { usePackageManager } from "@/hooks/usePackageManager";
@@ -40,7 +41,7 @@ const packageCard = cva(
 
 interface IssueOwnablePanelProps {
   onBack: () => void;
-  onSelect: (pkg: TypedPackage) => void;
+  onSelect: (pkg: TypedPackage, binding?: NftForgeOptions) => void;
   onError: (title: string, message: string) => void;
   onCreate: () => void;
   onImportOwnable?: (pkg: TypedPackage) => Promise<void>;
@@ -62,6 +63,14 @@ export default function IssueOwnablePanel(props: IssueOwnablePanelProps) {
   } = usePackageManager();
   const packageService = useService("packages");
   const builderService = useService("builder");
+  const eqty = useService("eqty");
+  const [nftPackage, setNftPackage] = useState<TypedPackage>();
+  const [collection, setCollection] = useState("");
+  const [recipient, setRecipient] = useState("");
+  const select = (pkg: TypedPackage) => {
+    if (pkg.contractActions) setNftPackage(pkg);
+    else onSelect(pkg);
+  };
   const hasPackageService = !!packageService;
   const hasBuilder = !!builderService;
   const examplePackageNames = new Set(PACKAGE_EXAMPLES.map((pkg) => pkg.name));
@@ -140,7 +149,7 @@ export default function IssueOwnablePanel(props: IssueOwnablePanelProps) {
     if ("stub" in pkg) {
       try {
         const downloadedPkg = await downloadExample(pkg.name);
-        onSelect(downloadedPkg);
+        select(downloadedPkg);
         enqueueSnackbar("Example package downloaded", { variant: "success" });
       } catch (error) {
         onError("Failed to import package", (error as Error).message || String(error));
@@ -153,7 +162,7 @@ export default function IssueOwnablePanel(props: IssueOwnablePanelProps) {
         if (examplePackageNames.has(pkg.name)) {
           try {
             const refreshedPkg = await downloadExample(pkg.name);
-            onSelect(refreshedPkg);
+            select(refreshedPkg);
             enqueueSnackbar("Example package refreshed", { variant: "success" });
           } catch (error) {
             onError("Failed to refresh package", (error as Error).message || String(error));
@@ -168,9 +177,25 @@ export default function IssueOwnablePanel(props: IssueOwnablePanelProps) {
         return;
       }
 
-      onSelect(pkg);
+      select(pkg);
     }
   };
+
+  if (nftPackage) return (
+    <Box className="mx-auto max-w-xl p-5">
+      <h2 className="text-xl font-bold">Link to NFT</h2>
+      <p>{eqty?.chainId === 84532 ? "Base Sepolia" : eqty?.chainId === 8453 ? "Base" : "Connect to Base or Base Sepolia"}</p>
+      <form className="mt-4 flex flex-col gap-3" onSubmit={(event) => {
+        event.preventDefault();
+        if (eqty) onSelect(nftPackage, { network: `eip155:${eqty.chainId}`, address: collection.trim(), recipient: recipient.trim() });
+      }}>
+        <TextField label="NFT contract address" value={collection} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setCollection(e.target.value)} />
+        <TextField label="NFT recipient" value={recipient} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setRecipient(e.target.value)} />
+        <Button type="submit" disabled={!eqty || ![collection, recipient].every(v => /^0x[0-9a-f]{40}$/i.test(v.trim()))}>Forge and mint</Button>
+        <Button type="button" onClick={() => setNftPackage(undefined)}>Back to packages</Button>
+      </form>
+    </Box>
+  );
 
   return (
     <>

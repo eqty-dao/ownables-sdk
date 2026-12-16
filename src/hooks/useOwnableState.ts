@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { EventChain } from "eqty-core";
-import type { ReplayAttemptResult, StateDump } from "@ownables/core";
+import type { NftConfirmation, NftOwnership, ReplayAttemptResult, StateDump } from "@ownables/core";
 import type { TypedAttachment } from "@/interfaces/TypedAttachment";
 import { TypedMetadata, TypedOwnableInfo } from "@/interfaces/TypedOwnableInfo";
 import { TypedPackage } from "@/interfaces/TypedPackage";
@@ -42,11 +42,13 @@ export function useOwnableState(
   onPublicEventsChanged?: (
     entryId: string,
     replay: ReplayAttemptResult
-  ) => void | Promise<void>
+  ) => void | Promise<void>,
+  confirmNft?: (details: NftConfirmation) => Promise<void>
 ) {
   const ownables = useService("ownables");
   const eventChains = useService("eventChains");
   const eqty = useService("eqty");
+  const nft = useService("nft");
   const { address: liveAddress } = useAccount();
   const progress = useProgress();
 
@@ -61,6 +63,8 @@ export function useOwnableState(
   const [initialized, setInitialized] = useState(false);
   const [applied, setApplied] = useState<any>(appliedRef.current);
   const [stateDump, setStateDump] = useState<StateDump>([]);
+  const [nftOwnership, setNftOwnership] = useState<NftOwnership>();
+  const nftRequest = useRef<string | null>(null);
   const [info, setInfo] = useState<TypedOwnableInfo | undefined>(undefined);
   const [metadata, setMetadata] = useState<TypedMetadata>({
     name: pkg?.title ?? "",
@@ -92,7 +96,15 @@ export function useOwnableState(
   }, [applied]);
 
   const effectiveAddress = (eqty?.address || liveAddress || "").toLowerCase();
-  const ownerAddress = (info?.owner || "").toLowerCase();
+  const ownerAddress = (info?.nft
+    ? nftOwnership?.status === "minted" ? nftOwnership.holder : ""
+    : info?.owner || "").toLowerCase();
+  const nftTransferEnabled = !!info?.nft && !!ownerAddress && ownerAddress === effectiveAddress;
+  const readNftOwnership = useCallback(async () => {
+    if (!nft) return undefined;
+    try { return (await nft.state(chain)).ownership; }
+    catch { return undefined; }
+  }, [chain, nft]);
   const isTransferred = useMemo(
     () => ownerAddress !== "" && effectiveAddress !== "" && ownerAddress !== effectiveAddress,
     [ownerAddress, effectiveAddress]
@@ -103,6 +115,9 @@ export function useOwnableState(
       if (!ownables || !pkg || !ownables.isReady(chain.id)) return;
       const effective = sd ?? stateDump;
 
+      const infoResp = (await ownables.rpc(chain.id).query({ get_info: {} }, effective)) as TypedOwnableInfo;
+      const ownership = infoResp.nft && pkg.contractActions ? await readNftOwnership() : undefined;
+      setNftOwnership(ownership);
       if (pkg.hasWidgetState) {
         ownables.setWidgetWindow(
           chain.id,
@@ -112,14 +127,13 @@ export function useOwnableState(
           .rpc(chain.id)
           .query({ get_widget_state: {} }, effective);
         iframeRef.current?.contentWindow?.postMessage(
-          { ownable_id: chain.id, state: widgetState },
+          { ownable_id: chain.id, state: widgetState, ...(pkg.contractActions ? {
+            actions: { set_mood: { enabled: !archived && ownership?.status === "minted" && ownership.holder.toLowerCase() === effectiveAddress } },
+          } : {}) },
           "*"
         );
       }
 
-      const infoResp = (await ownables
-        .rpc(chain.id)
-        .query({ get_info: {} }, effective)) as TypedOwnableInfo;
 
       const metadataResp = pkg.hasMetadata
         ? ((await ownables
@@ -149,8 +163,14 @@ export function useOwnableState(
       setIsConsumed(consumed);
       setIsClosed(closed);
     },
-    [archived, chain.id, metadata, ownables, pkg, stateDump]
+    [archived, chain.id, effectiveAddress, metadata, ownables, pkg, readNftOwnership, stateDump]
   );
+
+  useEffect(() => {
+    if (!initialized || !pkg?.contractActions) return;
+    const timer = window.setInterval(() => { void refresh().catch(() => setNftOwnership(undefined)); }, 5000);
+    return () => window.clearInterval(timer);
+  }, [initialized, pkg?.contractActions, refresh]);
 
   const applyPublicEventReplay = useCallback(
     async (replay: ReplayAttemptResult): Promise<void> => {
@@ -351,8 +371,34 @@ export function useOwnableState(
   const windowMessageHandler = useCallback(
     async (event: MessageEvent) => {
       if (!isObject(event.data) || !("ownable_id" in event.data) || event.data.ownable_id !== chain.id) return;
-      if (iframeRef.current?.contentWindow !== event.source)
-        throw Error("Not allowed to execute msg on other Ownable");
+      const frame = iframeRef.current?.contentWindow;
+      if (!frame || frame !== event.source) throw new Error("Not allowed to execute msg on other Ownable");
+      if (event.data.type === "contract_call") {
+        const { request_id, action, args } = event.data;
+        if (typeof request_id !== "string" || !request_id.length || request_id.length > 128) return;
+        const reply = (result: object) => frame.postMessage({
+          type: "contract_call_result", ownable_id: chain.id, request_id, ...result,
+        }, "*");
+        if (!nft || !pkg?.contractActions || !confirmNft || archived || nftRequest.current) {
+          reply({ error: { code: "ACTION_UNAVAILABLE", message: "NFT action is unavailable" } });
+          return;
+        }
+        nftRequest.current = request_id;
+        const [ctrl] = progress.open({ title: "Changing NFT mood", steps: [{ id: "nftAction", label: "Confirm NFT transaction" }] });
+        try {
+          const result = await nft.action(chain, pkg, action, args, confirmNft);
+          await applyPublicEventReplay(result.replay);
+          await onPublicEventsChanged?.(chain.id, result.replay);
+          reply({ transaction_hash: result.transactionHash });
+        } catch (error) {
+          reply({ error: { code: isWalletRejection(error) ? "WALLET_REJECTED" : "ACTION_FAILED", message: ownableErrorMessage(error) } });
+        } finally {
+          ctrl.close();
+          nftRequest.current = null;
+        }
+        return;
+      }
+      if (pkg?.contractActions || info?.nft) return;
       if (archived) {
         onError("Interaction unavailable", "Archived ownables are read-only");
         return;
@@ -408,7 +454,7 @@ export function useOwnableState(
         }
       }
     },
-    [archived, chain.id, emit, execute, progress, ownables, onError]
+    [applyPublicEventReplay, archived, chain, confirmNft, emit, execute, info?.nft, nft, onPublicEventsChanged, onError, ownables, pkg, progress]
   );
 
   useEffect(() => {
@@ -463,6 +509,8 @@ export function useOwnableState(
     isConsumed,
     isClosed,
     isTransferred,
+    nftTransferEnabled,
+    nftOwnership,
     isApplying,
     execute,
     onLoad,

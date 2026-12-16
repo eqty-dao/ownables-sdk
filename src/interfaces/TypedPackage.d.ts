@@ -1,3 +1,5 @@
+import type { NftContractActions } from "@ownables/core";
+
 export interface TypedPackageCapabilities {
   isDynamic: boolean;
   hasMetadata: boolean;
@@ -12,6 +14,7 @@ export interface TypedPackageCapabilities {
 export interface TypedPackage extends TypedPackageCapabilities {
   title: string;
   detail?;
+  contractActions?: NftContractActions;
   name: string;
   version?: string;
   ownablesAbi?: string;

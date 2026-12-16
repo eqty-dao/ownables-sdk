@@ -9,6 +9,7 @@ interface ConfirmOptions {
   severity?: AlertColor;
   ok?: string;
   onConfirm: () => void;
+  onCancel?: () => void;
 }
 
 interface DialogsContextValue {
@@ -49,7 +50,7 @@ export const DialogsProvider: React.FC<{ children: ReactNode }> = ({ children })
       </AlertDialog>
       <ConfirmDialog
         open={confirm !== null}
-        onClose={() => setConfirm(null)}
+        onClose={() => { confirm?.onCancel?.(); setConfirm(null); }}
         title={confirm?.title ?? ""}
         severity={confirm?.severity}
         ok={confirm?.ok}
