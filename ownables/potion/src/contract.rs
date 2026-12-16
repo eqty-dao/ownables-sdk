@@ -48,7 +48,7 @@ pub fn instantiate(
     NETWORK_ID.save(deps.storage, &msg.network_id)?;
     CONFIG.save(deps.storage, &config.clone())?;
     if let Some(nft) = msg.nft {
-        NFT_ITEM.save(deps.storage, &nft)?;
+        NFT_ITEM.save(deps.storage, &nft.into_nft(&msg.ownable_id)?)?;
     }
     METADATA.save(deps.storage, &meta)?;
     OWNABLE_INFO.save(deps.storage, &ownable_info)?;

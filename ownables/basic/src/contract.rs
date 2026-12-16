@@ -43,7 +43,7 @@ pub fn instantiate(
     NETWORK_ID.save(deps.storage, &msg.network_id)?;
     CONFIG.save(deps.storage, &Config {})?;
     if let Some(nft) = msg.nft {
-        NFT_ITEM.save(deps.storage, &nft)?;
+        NFT_ITEM.save(deps.storage, &nft.into_nft(&msg.ownable_id)?)?;
     }
     METADATA.save(deps.storage, &metadata)?;
     OWNABLE_INFO.save(deps.storage, &ownable_info)?;
@@ -152,4 +152,46 @@ fn query_ownable_metadata(deps: Deps) -> StdResult<Binary> {
         animation_url: cw721.animation_url,
         youtube_url: cw721.youtube_url,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use cosmwasm_std::testing::{mock_dependencies, mock_env};
+    use cosmwasm_std::{Uint256, from_json};
+    use ownable_std::NftInput;
+
+    #[test]
+    fn forging_derives_nft_id_before_minting() {
+        let mut deps = mock_dependencies();
+        instantiate(
+            deps.as_mut(),
+            mock_env(),
+            MessageInfo {
+                sender: Addr::unchecked("issuer"),
+                funds: vec![],
+            },
+            InstantiateMsg {
+                ownable_id: "00".into(),
+                package: "test-package".into(),
+                ownable_type: Some("basic".into()),
+                network_id: 1,
+                nft: Some(NftInput {
+                    network: "eip155:84532".into(),
+                    address: "nft-contract".into(),
+                }),
+            },
+        )
+        .unwrap();
+        let info: InfoResponse =
+            from_json(query(deps.as_ref(), mock_env(), QueryMsg::GetInfo {}).unwrap()).unwrap();
+        let nft = info.nft.unwrap();
+        let expected = Uint256::from_be_bytes([
+            0xbc, 0x36, 0x78, 0x9e, 0x7a, 0x1e, 0x28, 0x14, 0x36, 0x46, 0x42, 0x29, 0x82, 0x8f,
+            0x81, 0x7d, 0x66, 0x12, 0xf7, 0xb4, 0x77, 0xd6, 0x65, 0x91, 0xff, 0x96, 0xa9, 0xe0,
+            0x64, 0xbc, 0xc9, 0x8a,
+        ]);
+        assert_eq!(nft.id, expected);
+        assert_eq!(nft.address, "nft-contract");
+    }
 }
