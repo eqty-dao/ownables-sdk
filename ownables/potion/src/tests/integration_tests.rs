@@ -2,7 +2,7 @@ use crate::msg::ExecuteMsg;
 use crate::msg::InstantiateMsg;
 use cosmwasm_std::{Addr, Coin, Empty, Uint128};
 use cw_multi_test::{App, AppBuilder, Contract, ContractWrapper, Executor};
-use ownable_std::NFT;
+use ownable_std::NftInput;
 
 pub fn contract_template() -> Box<dyn Contract<Empty>> {
     let contract = ContractWrapper::new(
@@ -38,11 +38,9 @@ fn proper_instantiate() -> (App, Addr) {
     let mut app = mock_app();
     let cw_template_id = app.store_code(contract_template());
 
-    let nft = NFT {
-        id: Uint128::one(),
+    let nft = NftInput {
         network: "eip155:1".to_string(),
         address: "nft-contract-address".to_string(),
-        lock_service: None,
     };
 
     let msg = InstantiateMsg {

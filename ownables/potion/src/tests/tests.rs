@@ -3,10 +3,9 @@ use crate::error::ContractError;
 use crate::msg::QueryMsg;
 use crate::utils::{EmptyApi, EmptyQuerier};
 use crate::{ExecuteMsg, InstantiateMsg, create_env, instantiate};
-use cosmwasm_std::Uint128;
 use cosmwasm_std::testing::{mock_env, mock_info};
 use cosmwasm_std::{Addr, Binary, MemoryStorage, MessageInfo, OwnedDeps, Response};
-use ownable_std::NFT;
+use ownable_std::NftInput;
 use std::collections::HashMap;
 use std::marker::PhantomData;
 
@@ -25,11 +24,9 @@ fn setup_test(network: String) -> CommonTest {
         custom_query_type: PhantomData,
     };
     let info = mock_info(PUBLIC_KEY, &[]);
-    let nft = NFT {
-        id: Uint128::one(),
+    let nft = NftInput {
         network: network.to_string(),
         address: "nft-contract-address".to_string(),
-        lock_service: None,
     };
     let msg = InstantiateMsg {
         ownable_id: "2bJ69cFXzS8AJTcCmzjc9oeHZmBrmMVUr8svJ1mTGpho9izYrbZjrMr9q1YwvY".to_string(),

@@ -190,6 +190,7 @@ function buildPackage(name) {
       join(dir, 'pkg', 'ownable_bg.wasm'),
       join(dir, 'pkg', 'package.json'),
       ...schemaFiles,
+      ...(existsSync(join(dir, 'contract-actions.json')) ? [join(dir, 'contract-actions.json')] : []),
     ]);
     return;
   }

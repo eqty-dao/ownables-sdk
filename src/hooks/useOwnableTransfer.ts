@@ -30,6 +30,7 @@ export function useOwnableTransfer(
 ) {
   const ownables = useService("ownables");
   const hub = useService("hub");
+  const nft = useService("nft");
   const progress = useProgress();
   const mountedRef = useRef(true);
   const activeProgressRef = useRef<ProgressController | null>(null);
@@ -44,7 +45,25 @@ export function useOwnableTransfer(
   }, []);
 
   const transfer = useCallback(async (to: string): Promise<void> => {
-    if (!hub || !ownables || !pkg) return;
+    if (!pkg) return;
+    const binding = chain.events[0]?.parsedData?.nft;
+    if (binding && binding.id === undefined) {
+      if (!nft) return;
+      const [ctrl] = progress.open({ title: "Transferring NFT", steps: [{ id: "transferNft", label: "Confirm NFT transfer" }] });
+      try {
+        await nft.transfer(chain, to);
+        if (mountedRef.current) {
+          onTransferred?.();
+          enqueueSnackbar("NFT transferred", { variant: "success" });
+        }
+      } catch (error) {
+        enqueueSnackbar(isWalletRejection(error) ? "Transfer cancelled" : ownableErrorMessage(error), { variant: "error" });
+      } finally {
+        ctrl.close();
+      }
+      return;
+    }
+    if (!hub || !ownables) return;
 
     const available = await hub.isAvailable();
     if (!available) {
@@ -121,7 +140,7 @@ export function useOwnableTransfer(
     } finally {
       if (activeProgressRef.current === controller) activeProgressRef.current = null;
     }
-  }, [hub, ownables, pkg, chain, execute, onTransferred, progress]);
+  }, [hub, nft, ownables, pkg, chain, execute, onTransferred, progress]);
 
   return { transfer };
 }

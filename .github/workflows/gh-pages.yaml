@@ -42,6 +42,7 @@ jobs:
           VITE_OWNABLE_EXAMPLES_URL: /ownables
           VITE_WALLETCONNECT_PROJECT_ID: ${{ vars.WALLETCONNECT_PROJECT_ID }}
           VITE_BASE_SEPOLIA_RPC_URL: https://sepolia.base.org
+          VITE_BASE_SEPOLIA_ANCHOR_ADDRESS: "0xe518BB784B8cB17e6F16e445A9275A16d61700b5"
           VITE_BASE_MAINNET_RPC_URL: https://mainnet.base.org
           VITE_BASE_SEPOLIA_EXPLORER_URL: https://sepolia.basescan.org
           VITE_BASE_MAINNET_EXPLORER_URL: https://basescan.org

@@ -1,10 +1,12 @@
 use crate::error::ContractError;
 use crate::msg::{ExecuteMsg, InstantiateMsg, QueryMsg};
+use crate::state::NFT_ISSUER;
 use crate::state::{CONFIG, Config, METADATA, NETWORK_ID, NFT_ITEM, OWNABLE_INFO, PACKAGE_CID};
 #[cfg(not(feature = "library"))]
 use cosmwasm_std::{Addr, Deps, DepsMut, Env, MessageInfo, Response, StdResult};
 use cosmwasm_std::{Attribute, Binary, Event, to_json_binary};
 use cw2::set_contract_version;
+use ownable_std::NftInfoResponse;
 use ownable_std::{
     EncodePublicEventRequest, InfoResponse, Metadata, OwnableEvent, OwnableInfo, PublicEvent,
     ensure_owner, package_title_from_name,
@@ -47,16 +49,18 @@ pub fn instantiate(
 
     NETWORK_ID.save(deps.storage, &msg.network_id)?;
     CONFIG.save(deps.storage, &config.clone())?;
+    let mut response = Response::new().add_attribute("method", "instantiate");
     if let Some(nft) = msg.nft {
-        NFT_ITEM.save(deps.storage, &nft)?;
+        NFT_ITEM.save(deps.storage, &nft.into_nft(&msg.ownable_id)?)?;
+        NFT_ISSUER.save(deps.storage, &info.sender)?;
+    } else {
+        OWNABLE_INFO.save(deps.storage, &ownable_info)?;
+        response = response.add_attribute("owner", ownable_info.owner.clone());
     }
     METADATA.save(deps.storage, &metadata)?;
-    OWNABLE_INFO.save(deps.storage, &ownable_info)?;
     PACKAGE_CID.save(deps.storage, &msg.package)?;
 
-    Ok(Response::new()
-        .add_attribute("method", "instantiate")
-        .add_attribute("owner", ownable_info.owner.clone())
+    Ok(response
         .add_attribute("issuer", ownable_info.issuer.clone())
         .add_attribute("color", config.color))
 }
@@ -67,6 +71,9 @@ pub fn execute(
     info: MessageInfo,
     msg: ExecuteMsg,
 ) -> Result<Response, ContractError> {
+    if NFT_ITEM.may_load(deps.storage)?.is_some() {
+        return Err(ContractError::NotImplemented {});
+    }
     match msg {
         ExecuteMsg::Consume { consumer_id } => try_consume(info, deps, consumer_id.as_deref()),
         ExecuteMsg::Transfer { to } => try_transfer(info, deps, to),
@@ -192,6 +199,13 @@ fn query_consumed_state(deps: Deps) -> StdResult<Binary> {
 }
 
 fn query_ownable_info(deps: Deps) -> StdResult<Binary> {
+    if let Some(nft) = NFT_ITEM.may_load(deps.storage)? {
+        return to_json_binary(&NftInfoResponse {
+            issuer: NFT_ISSUER.load(deps.storage)?,
+            nft,
+            ownable_type: "armor".to_string(),
+        });
+    }
     let nft = NFT_ITEM.may_load(deps.storage)?;
     let ownable_info = OWNABLE_INFO.load(deps.storage)?;
     to_json_binary(&InfoResponse {
