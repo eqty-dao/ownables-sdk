@@ -2326,44 +2326,44 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@ownables/adapter-viem@npm:0.20.0":
-  version: 0.20.0
-  resolution: "@ownables/adapter-viem@npm:0.20.0"
+"@ownables/adapter-viem@npm:0.21.0":
+  version: 0.21.0
+  resolution: "@ownables/adapter-viem@npm:0.21.0"
   dependencies:
-    "@ownables/core": "npm:0.20.0"
+    "@ownables/core": "npm:0.21.0"
     eqty-core: "npm:^1.1.1"
     viem: "npm:^2.47.4"
-  checksum: 10c0/1b217dbb701054f5d6d16b985683e9fadf9a9fe1350d8b1499de52e0f3d2e8d04b0126fdf0c8b6accc56c92029dda76d4116acc4bcb03b6bc72de12494b78c67
+  checksum: 10c0/c6700507a15132d8dcacb7de1bed230970fd231ae5132c2662cd65bee8848f37b7253ea0f993c1224be9ccec354d9680cb79ec067d61829e176dd62e9671a53d
   languageName: node
   linkType: hard
 
-"@ownables/builder@npm:0.20.0":
-  version: 0.20.0
-  resolution: "@ownables/builder@npm:0.20.0"
+"@ownables/builder@npm:0.21.0":
+  version: 0.21.0
+  resolution: "@ownables/builder@npm:0.21.0"
   dependencies:
-    "@ownables/core": "npm:0.20.0"
-  checksum: 10c0/98fe21c4be6b8dd3167f1ed0a43e02d8c9d824ac89d22d496cf87ed79b95f52933f96af3af497b3a44cc237107394cc0242875cd53f228523c02d4542f26ad45
+    "@ownables/core": "npm:0.21.0"
+  checksum: 10c0/d2ea4fb3e9f88ce9947abdb6a8adc26187312049e43cde8730926bd05b996e0e1457b54e0b6021751aca0ecef94a6ed0f5ccfecb8e85920275b58b17c9b56126
   languageName: node
   linkType: hard
 
-"@ownables/core@npm:0.20.0":
-  version: 0.20.0
-  resolution: "@ownables/core@npm:0.20.0"
+"@ownables/core@npm:0.21.0":
+  version: 0.21.0
+  resolution: "@ownables/core@npm:0.21.0"
   dependencies:
     blockstore-core: "npm:^6.1.2"
     cbor-x: "npm:^1.6.0"
     eqty-core: "npm:^1.1.1"
     ipfs-unixfs-importer: "npm:^16.1.4"
     jszip: "npm:^3.10.1"
-  checksum: 10c0/1b5fde981e328f99d1963ec4a21e056718645c991e7a1aa9a8c266fca2a8b82ef389bea0bf2d57fb48097b866283184586fd53645bba812ba4e99894b3a8abc8
+  checksum: 10c0/9f22be51d3ef3b24324068ec9f8c4e646ee92c5bf778ee7dac3f5a600397be15640f60055bcd80db1566c25db7480b677f3ee3baf6fc2d56108e2bc9e77c0330
   languageName: node
   linkType: hard
 
-"@ownables/platform-browser@npm:0.20.0":
-  version: 0.20.0
-  resolution: "@ownables/platform-browser@npm:0.20.0"
+"@ownables/platform-browser@npm:0.21.0":
+  version: 0.21.0
+  resolution: "@ownables/platform-browser@npm:0.21.0"
   dependencies:
-    "@ownables/core": "npm:0.20.0"
+    "@ownables/core": "npm:0.21.0"
     axios: "npm:^1.13.6"
     blockstore-core: "npm:^6.1.2"
     buffer: "npm:^6.0.3"
@@ -2371,7 +2371,7 @@ __metadata:
     ipfs-unixfs-importer: "npm:^16.1.4"
     jszip: "npm:^3.10.1"
     mime: "npm:^4.1.0"
-  checksum: 10c0/f242040f7d3655027290e8e5c7a41235c04ae50406323216c17f494641368f7a8fa4b63cc88c399fd394ed92859017b8f7747c8a7ddb53e6521ff246b37cbcdc
+  checksum: 10c0/80e7529a324d41e06cae44751df0905957e47ddecfb5126e7b3a33a88a6bfff9a3df4b1ea5014ffd0108faf7cc993f958e172686f8070a049bb709b76b8fea9d
   languageName: node
   linkType: hard
 
@@ -2391,10 +2391,10 @@ __metadata:
     "@letsrunit/cli": "npm:^0.24.1"
     "@letsrunit/cucumber": "npm:^0.24.1"
     "@letsrunit/mcp-server": "npm:^0.24.1"
-    "@ownables/adapter-viem": "npm:0.20.0"
-    "@ownables/builder": "npm:0.20.0"
-    "@ownables/core": "npm:0.20.0"
-    "@ownables/platform-browser": "npm:0.20.0"
+    "@ownables/adapter-viem": "npm:0.21.0"
+    "@ownables/builder": "npm:0.21.0"
+    "@ownables/core": "npm:0.21.0"
+    "@ownables/platform-browser": "npm:0.21.0"
     "@playwright/test": "npm:1.58.2"
     "@rainbow-me/rainbowkit": "npm:^2.2.10"
     "@react-aria/ssr": "npm:^3.10.1"

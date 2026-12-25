@@ -7,7 +7,7 @@ import { ProgressProvider, useProgress } from "@/contexts/Progress.context";
 import { useConsuming } from "@/hooks/useConsuming";
 import { useOwnableState } from "@/hooks/useOwnableState";
 import { useOwnableTransfer } from "@/hooks/useOwnableTransfer";
-import { useOwnables } from "@/hooks/useOwnables";
+import { useOwnables, type NftForgeOptions } from "@/hooks/useOwnables";
 
 const { serviceMap, onError, showError, enqueueSnackbar } = vi.hoisted(() => ({
   serviceMap: {} as Record<string, any>,
@@ -115,9 +115,9 @@ function WidgetHarness({ actionChain, onSynced }: { actionChain: EventChain; onS
   return null;
 }
 
-function ForgeHarness() {
+function ForgeHarness({ binding }: { binding?: NftForgeOptions }) {
   const { forge } = useOwnables({ onSelect: vi.fn() });
-  return <button type="button" onClick={() => void forge(pkg)}>Forge</button>;
+  return <button type="button" onClick={() => void forge(pkg, binding)}>Forge</button>;
 }
 
 function ConsumeHarness({ consumer, consumable }: { consumer: EventChain; consumable: EventChain }) {
@@ -164,6 +164,48 @@ describe("provider-mediated progress actions", () => {
   });
 
   afterEach(cleanup);
+
+  it.each([0n, 10000000000000000n])("keeps mint in the issuance dialog with its actual call cost %s", async (value) => {
+    const provider = createProvider();
+    const forgedChain = chain();
+    const binding = { network: "eip155:84532", address: "0x" + "11".repeat(20), recipient: "0x" + "22".repeat(20) };
+    serviceMap.ownables = { anchoring: true, loadAll: vi.fn().mockResolvedValue([]), setWidgetWindow: vi.fn() };
+    serviceMap.nft = {
+      forge: async (_pkg: unknown, _input: unknown, _recipient: unknown, onProgress: any, confirm: any) => {
+        onProgress("verifyNft");
+        await provider.request({ method: "eth_signTypedData_v4" });
+        onProgress("signEvent");
+        await provider.request({ method: "eth_sendTransaction" });
+        onProgress("anchorEvent");
+        onProgress("hubUpload");
+        onProgress("mintNft");
+        await confirm({ method: "mint", value });
+        await provider.request({ method: "eth_sendTransaction" });
+        return { chain: forgedChain };
+      },
+    };
+    render(<ProgressProvider><ForgeHarness binding={binding} /></ProgressProvider>);
+    fireEvent.click(screen.getByRole("button", { name: "Forge" }));
+    const sign = await provider.next("eth_signTypedData_v4");
+    expect(screen.getByText("Sign event")).not.toBeNull();
+    await act(async () => sign.resolve("0xsigned"));
+    const anchor = await provider.next("eth_sendTransaction");
+    expect(screen.getByText("Anchor event")).not.toBeNull();
+    await act(async () => anchor.resolve("0xanchor"));
+    const mint = await provider.next("eth_sendTransaction");
+    expect(screen.getByText("Mint NFT")).not.toBeNull();
+    if (value > 0n) {
+      const cost = screen.getByText("(costs 0.01 ETH)");
+      expect(cost.className).toContain("text-xs");
+      expect(cost.className).toContain("font-normal");
+    } else {
+      expect(screen.queryByText(/costs.*ETH/)).toBeNull();
+    }
+    expect(stepStatus("mintNft")).toBe("active");
+    await act(async () => mint.resolve("0xmint"));
+    await waitFor(() => expect(screen.queryByText("Forging Test Ownable")).toBeNull());
+    expect(enqueueSnackbar).toHaveBeenCalledWith("Test Ownable forged and minted", { variant: "success" });
+  });
 
   it("keeps public emit active through the pending wallet request, then closes once on success or cancellation", async () => {
     const provider = createProvider();

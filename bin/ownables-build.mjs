@@ -126,6 +126,9 @@ function findPackageField(cargoToml, field) {
 function buildPackage(name) {
   const dir = `./ownables/${name}`;
   ensureWorkspaceMember(name);
+  if (existsSync(join(dir, 'evm', 'foundry.toml'))) {
+    run(process.execPath, ['bin/ownables-nft.mjs', 'build', name]);
+  }
 
   const cargoTomlPath = join(dir, 'Cargo.toml');
 
@@ -173,6 +176,10 @@ function buildPackage(name) {
       ownablesAbi: '1',
       wireFormat: 'cbor',
     };
+    const nftDeploymentPath = join(dir, 'nft.json');
+    if (existsSync(nftDeploymentPath)) {
+      packageJson.nft = JSON.parse(readFileSync(nftDeploymentPath, 'utf8'));
+    }
 
     writeFileSync(join(dir, 'pkg', 'package.json'), `${JSON.stringify(packageJson, null, 2)}\n`);
 

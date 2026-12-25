@@ -499,6 +499,32 @@ describe("main-list discovery verifier", () => {
     expect(screen.queryByRole("button", { name: /^Dossier\b/i })).toBeNull();
   });
 
+  it("starts NFT issuance directly using the package collection and connected recipient", async () => {
+    const binding = { network: "eip155:84532", address: "0x" + "11".repeat(20) };
+    const nftPackage = {
+      name: "ownable-nft",
+      title: "NFT",
+      cid: "bafy-nft",
+      versions: [],
+      isDynamic: false,
+      contractActions: {},
+    };
+    packageManagerState.packages = [nftPackage];
+    serviceMap.packages = { getAsset: vi.fn().mockResolvedValue(JSON.stringify({ nft: binding })) };
+    serviceMap.eqty = { chainId: 84532, address: "0x" + "22".repeat(20) };
+    const onSelect = vi.fn();
+    const onError = vi.fn();
+    render(<IssueOwnablePanel onBack={vi.fn()} onSelect={onSelect} onError={onError} onCreate={vi.fn()} />);
+
+    await userEvent.click(screen.getByRole("button", { name: /^NFT/ }));
+    await waitFor(() => expect(onSelect).toHaveBeenCalledWith(nftPackage, {
+      ...binding, recipient: serviceMap.eqty.address,
+    }));
+    expect(screen.queryByText("Forge and mint")).toBeNull();
+    expect(screen.queryByLabelText("NFT contract address")).toBeNull();
+    expect(onError).not.toHaveBeenCalled();
+  });
+
   it("selects an available Hub row from the main list", async () => {
     const user = userEvent.setup();
     configureBaseServices();
@@ -908,6 +934,40 @@ describe("main-list discovery verifier", () => {
     });
   });
 
+  it("verifies NFT deployment before installing a Hub import", async () => {
+    const user = userEvent.setup();
+    const { importedPackage } = configureBaseServices();
+    Object.assign(importedPackage.chain.events[0], {
+      parsedData: { nft: { network: "eip155:84532", address: "0x" + "11".repeat(20) } },
+    });
+    const verifyImport = vi.fn().mockResolvedValue(undefined);
+    serviceMap.nft = { verifyImport };
+    render(<MainListHarness />);
+    await user.click(await screen.findByRole("button", { name: "Import Potion" }));
+    await waitFor(() => expect(serviceMap.ownables.init).toHaveBeenCalled());
+    expect(verifyImport).toHaveBeenCalledWith(importedPackage.chain);
+    expect(verifyImport.mock.invocationCallOrder[0]).toBeLessThan(
+      serviceMap.ownables.init.mock.invocationCallOrder[0]
+    );
+    expect(screen.getByTestId("imported-count").textContent).toBe("1");
+  });
+
+  it("rejects an NFT Hub import before installation when deployment verification fails", async () => {
+    const user = userEvent.setup();
+    const { importedPackage } = configureBaseServices();
+    Object.assign(importedPackage.chain.events[0], {
+      parsedData: { nft: { network: "eip155:84532", address: "0x" + "11".repeat(20) } },
+    });
+    const verifyImport = vi.fn().mockRejectedValue(new Error("Wrong collection issuer"));
+    serviceMap.nft = { verifyImport };
+    render(<MainListHarness />);
+    await user.click(await screen.findByRole("button", { name: "Import Potion" }));
+    await waitFor(() => expect(verifyImport).toHaveBeenCalled());
+    await waitFor(() => expect(screen.getByRole("button", { name: "Import Potion" }).hasAttribute("disabled")).toBe(false));
+    expect(serviceMap.ownables.init).not.toHaveBeenCalled();
+    expect(screen.getByTestId("imported-count").textContent).toBe("0");
+  });
+
   it("uses the selected network inbox route", async () => {
     const hubAddress = "0x1111111111111111111111111111111111111111";
     const fetchMock = vi.fn().mockResolvedValue(
@@ -1126,9 +1186,9 @@ describe("main-list discovery verifier", () => {
     expect(progressOpen).toHaveBeenCalledWith({
       title: "Transferring Ownable",
       steps: [
-        { id: "signEvent", label: "Sign the event" },
+        { id: "signEvent", label: "Sign event" },
         { id: "hubUpload", label: "Upload to Hub" },
-        { id: "anchor", label: "Anchor the event" },
+        { id: "anchor", label: "Anchor event" },
       ],
     });
     expect(serviceMap.ownables.zip).not.toHaveBeenCalled();

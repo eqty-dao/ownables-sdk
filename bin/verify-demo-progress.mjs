@@ -19,7 +19,7 @@ try {
   };requestAnimationFrame(sample);
  });
  await page.getByRole('button',{name:'Block Stack Stack up to 7 blocks using public events',exact:true}).click();
- await expect(page.getByText('Sign the event',{exact:true})).toBeVisible();
+ await expect(page.getByText('Sign event',{exact:true})).toBeVisible();
  await expect(page.getByRole('heading',{name:'Block Stack',exact:true})).toBeVisible({timeout:15000});
  await expect(page.locator('#progress-dialog-title')).toHaveCount(0);
  const forged=await page.evaluate(()=>window.progressSamples);

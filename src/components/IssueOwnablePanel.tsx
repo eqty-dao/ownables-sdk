@@ -1,7 +1,7 @@
 import type { NftForgeOptions } from "@/hooks/useOwnables";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { TypedPackage, TypedPackageStub } from "@/interfaces/TypedPackage";
-import { Box, Button, IconButton, TextField, Skeleton } from "@/components/ui";
+import { Box, Button, IconButton, Skeleton } from "@/components/ui";
 import { ArrowLeft, ChevronRight, createLucideIcon, FileArchive, FolderUp, Package } from "lucide-react";
 import { useService } from "@/hooks/useService";
 import { usePackageManager } from "@/hooks/usePackageManager";
@@ -64,12 +64,30 @@ export default function IssueOwnablePanel(props: IssueOwnablePanelProps) {
   const packageService = useService("packages");
   const builderService = useService("builder");
   const eqty = useService("eqty");
-  const [nftPackage, setNftPackage] = useState<TypedPackage>();
-  const [collection, setCollection] = useState("");
-  const [recipient, setRecipient] = useState("");
-  const select = (pkg: TypedPackage) => {
-    if (pkg.contractActions) setNftPackage(pkg);
-    else onSelect(pkg);
+  const select = async (pkg: TypedPackage) => {
+    if (!pkg.contractActions) {
+      onSelect(pkg);
+      return;
+    }
+    try {
+      if (!packageService || !eqty) throw new Error("Connect your wallet to issue this NFT Ownable");
+      const manifest = JSON.parse(await packageService.getAsset(
+        pkg.cid,
+        "package.json",
+        (reader, file) => reader.readAsText(file as Blob)
+      ) as string);
+      const binding = manifest.nft;
+      if (!binding || typeof binding.network !== "string" ||
+          !/^eip155:[1-9][0-9]*$/.test(binding.network) ||
+          typeof binding.address !== "string" || !/^0x[0-9a-f]{40}$/i.test(binding.address) ||
+          /^0x0{40}$/i.test(binding.address)) {
+        throw new Error("The package must contain a valid NFT collection and network");
+      }
+      if (binding.network !== `eip155:${eqty.chainId}`) throw new Error("Connect your wallet to the package's NFT network");
+      onSelect(pkg, { network: binding.network, address: binding.address, recipient: eqty.address });
+    } catch (error) {
+      onError("Failed to issue Ownable", error instanceof Error ? error.message : String(error));
+    }
   };
   const hasPackageService = !!packageService;
   const hasBuilder = !!builderService;
@@ -149,7 +167,7 @@ export default function IssueOwnablePanel(props: IssueOwnablePanelProps) {
     if ("stub" in pkg) {
       try {
         const downloadedPkg = await downloadExample(pkg.name);
-        select(downloadedPkg);
+        await select(downloadedPkg);
         enqueueSnackbar("Example package downloaded", { variant: "success" });
       } catch (error) {
         onError("Failed to import package", (error as Error).message || String(error));
@@ -162,7 +180,7 @@ export default function IssueOwnablePanel(props: IssueOwnablePanelProps) {
         if (examplePackageNames.has(pkg.name)) {
           try {
             const refreshedPkg = await downloadExample(pkg.name);
-            select(refreshedPkg);
+            await select(refreshedPkg);
             enqueueSnackbar("Example package refreshed", { variant: "success" });
           } catch (error) {
             onError("Failed to refresh package", (error as Error).message || String(error));
@@ -177,25 +195,9 @@ export default function IssueOwnablePanel(props: IssueOwnablePanelProps) {
         return;
       }
 
-      select(pkg);
+      await select(pkg);
     }
   };
-
-  if (nftPackage) return (
-    <Box className="mx-auto max-w-xl p-5">
-      <h2 className="text-xl font-bold">Link to NFT</h2>
-      <p>{eqty?.chainId === 84532 ? "Base Sepolia" : eqty?.chainId === 8453 ? "Base" : "Connect to Base or Base Sepolia"}</p>
-      <form className="mt-4 flex flex-col gap-3" onSubmit={(event) => {
-        event.preventDefault();
-        if (eqty) onSelect(nftPackage, { network: `eip155:${eqty.chainId}`, address: collection.trim(), recipient: recipient.trim() });
-      }}>
-        <TextField label="NFT contract address" value={collection} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setCollection(e.target.value)} />
-        <TextField label="NFT recipient" value={recipient} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setRecipient(e.target.value)} />
-        <Button type="submit" disabled={!eqty || ![collection, recipient].every(v => /^0x[0-9a-f]{40}$/i.test(v.trim()))}>Forge and mint</Button>
-        <Button type="button" onClick={() => setNftPackage(undefined)}>Back to packages</Button>
-      </form>
-    </Box>
-  );
 
   return (
     <>

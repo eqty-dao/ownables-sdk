@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "abi": "nft-abi.json",
+  "mint": {
+    "target": "bound_nft",
+    "function": "mint(address,uint256)",
+    "arguments": [
+      {
+        "input": "recipient",
+        "type": "address"
+      },
+      {
+        "binding": "nft.id"
+      }
+    ]
+  },
+  "actions": {}
+}

@@ -19,13 +19,14 @@ export type ProgressStepStatus = 'pending' | 'active' | 'done' | 'error';
 export interface ProgressStep {
   id: string;
   label: string;
+  cost?: string;
   status?: ProgressStepStatus;
   errorMessage?: string;
 }
 
 export interface OpenProgressOptions {
   title: string;
-  steps: Array<Pick<ProgressStep, 'id' | 'label'>>;
+  steps: Array<Pick<ProgressStep, 'id' | 'label' | 'cost'>>;
   cancelLabel?: string;
   onCancel?: () => void;
 }
@@ -126,7 +127,7 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     };
 
     setTitle(opts.title);
-    setSteps(opts.steps.map((s, i) => ({ id: s.id, label: s.label, status: i === 0 ? 'active' : 'pending' })));
+    setSteps(opts.steps.map((s, i) => ({ ...s, status: i === 0 ? 'active' : 'pending' })));
     setCancelLabel(opts.cancelLabel);
     setOnCancel(() => opts.onCancel);
     setVisible(true);
@@ -214,7 +215,10 @@ const ProgressModal: React.FC<{
               </ListItemIcon>
               <ListItemText
                 className={cn(step.status === "error" && "text-red-600")}
-                primary={<span className={cn(step.status === "active" && "font-bold")}>{step.label}</span>}
+                primary={<span className={cn(step.status === "active" && "font-bold")}>
+                  {step.label}
+                  {step.cost && <span className="ml-1 text-xs font-normal text-muted">(costs {step.cost})</span>}
+                </span>}
                 secondary={step.status === "error" && step.errorMessage}
               />
             </ListItem>

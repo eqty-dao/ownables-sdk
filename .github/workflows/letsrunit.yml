@@ -43,8 +43,12 @@ jobs:
           cp ownables-artifacts/*.zip public/ownables
       - name: Build app
         run: yarn build
-      - name: Verify Hub network routing and lifecycle
-        run: yarn vitest run src/services/ServiceContainer.test.ts src/verification/hub-route-contract.verify.test.ts src/verification/main-list-discovery.verify.test.tsx src/contexts/Services.context.test.tsx src/verification/app-toolbar-network.verify.test.tsx
+      - name: Verify wallet runtime, NFT flows and Hub lifecycle
+        env:
+          VITE_E2E: "0"
+          VITE_BASE_SEPOLIA_ANCHOR_ADDRESS: "0xe518BB784B8cB17e6F16e445A9275A16d61700b5"
+          VITE_HUB: https://hub.ownables.me
+        run: yarn vitest run src
       # TODO: add DB setup steps if your tests need one.
       - name: Prefer IPv4 localhost
         run: |
@@ -63,3 +67,27 @@ jobs:
           yarn start &
           wait-on --timeout 30000 http-get://localhost:3000/
           npx cucumber-js --tags 'not @broken and not @requires-hub'
+
+  nft-starter:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Enable Corepack
+        run: corepack enable
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: yarn
+      - uses: dtolnay/rust-toolchain@1.97.1
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: v1.7.1
+      - uses: jetli/wasm-pack-action@v0.4.0
+      - name: Install dependencies
+        run: yarn install --immutable
+      - name: Test and build the empty NFT starter
+        run: |
+          yarn ownables:nft:test nft
+          yarn ownables:build nft

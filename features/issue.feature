@@ -4,6 +4,7 @@ Feature: Issue
     Given I'm on the homepage
     When I click button "Issue an Ownable"
     And I click button "Robot An adorable robot companion"
+    Then the page does not contain text "Forging Robot"
     Then heading "Robot" is visible
     When I click button "More information"
     Then the page contains text "Signed by:"
@@ -24,6 +25,7 @@ Feature: Issue
     Given I'm on the homepage
     When I click button "Issue an Ownable"
     And I click button "<example> Add-on for Robot"
+    Then the page does not contain text "Forging <example>"
     Then heading "<example>" is visible
     When I click button "More information"
     Then the page contains text "Signed by:"

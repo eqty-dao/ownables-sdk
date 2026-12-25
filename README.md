@@ -116,6 +116,35 @@ Build all packages:
 yarn ownables:build
 ```
 
+## NFT contracts
+
+Run the Foundry project in an Ownable's `evm/` folder from the SDK root.
+
+```bash
+yarn ownables:copy nft my-nft
+yarn ownables:nft:test my-nft
+yarn ownables:build my-nft
+yarn ownables:nft:deploy my-nft --rpc-url https://sepolia.base.org --account issuer.json
+```
+
+The starter displays a static widget and binds its Ownable to an ERC-721 token.
+`ownables:nft:test` runs both the Solidity and Rust tests. The package build also
+builds the Solidity contract selected in `evm/ownable.json` and includes its ABI
+under the filename declared in `contract-actions.json`. Foundry dependencies
+declared in `evm/dependencies.json` are installed automatically when needed.
+
+The deploy command broadcasts `evm/script/Deploy.s.sol` and records its single
+deployed collection in `ownables/my-nft/nft.json`. It updates the NFT network and
+address in an existing ZIP's `package.json`. Later package builds include that
+same deployment metadata. Issuing the package uses this binding automatically
+and mints the NFT to the connected issuer during the issuance procedure.
+
+Widget actions select functions and arguments through the package declaration.
+The packaged ABI determines whether the function is payable. For a payable
+function, the wallet looks for its `quote` function in that ABI, using the same
+arguments and caller. Without a quote the wallet sends zero ETH. A single call can publish multiple
+public events, which the Ownable replays in receipt order.
+
 ## Examples
 
 ### Car
@@ -181,7 +210,7 @@ Create a .env file in the project root (or use your existing one) and ensure the
 - VITE_BUILDER_NETWORK_PARAM (optional, default: `networkId`)
 - VITE_WALLETCONNECT_PROJECT_ID
 
-RainbowKit requires a WalletConnect Cloud Project ID to enable WalletConnect and to display the full list of popular wallets in the connect modal (MetaMask, Coinbase, Ledger, etc.).
+Without a WalletConnect Cloud Project ID, the wallet supports installed browser wallets such as MetaMask. Set a Project ID to also enable WalletConnect and the full list of popular wallets.
 
 Run `node bin/verify-wallet-modal-focus.mjs` to check wallet/network modal focus on desktop and mobile. It uses a regular frontend with `VITE_E2E=0` and a configured Project ID at `WALLET_CONNECT_BASE_URL` (default `http://127.0.0.1:4391`), plus the existing demo stack at `LETSRUNIT_BASE_URL` (default `http://127.0.0.1:4387`).
 

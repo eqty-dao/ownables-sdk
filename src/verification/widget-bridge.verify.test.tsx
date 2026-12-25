@@ -72,6 +72,8 @@ describe("widget bridge verification", () => {
     emitPublicEventImpl,
     listTrackedPublicEvents,
     pendingChainEvent = false,
+    nftAction,
+    nftState,
   }: {
     archived?: boolean;
     pkg?: TypedPackage;
@@ -81,6 +83,8 @@ describe("widget bridge verification", () => {
     emitPublicEventImpl?: (...args: any[]) => Promise<any>;
     listTrackedPublicEvents?: () => Promise<any[]>;
     pendingChainEvent?: boolean;
+    nftAction?: (...args: any[]) => Promise<any>;
+    nftState?: (...args: any[]) => Promise<any>;
   } = {}) {
     const chain = EventChain.create(
       "0x0000000000000000000000000000000000000abc",
@@ -134,6 +138,7 @@ describe("widget bridge verification", () => {
           owner: "0xabc",
           issuer: "0xabc",
           ownable_type: "block_stack",
+          ...(nftState ? { nft: { network: "eip155:84532", address: "0x" + "11".repeat(20), id: "7" } } : {}),
         };
       }
       if ("get_metadata" in msg) {
@@ -171,6 +176,7 @@ describe("widget bridge verification", () => {
     serviceMap.eqty = {
       address: "0xabc",
     };
+    serviceMap.nft = nftAction || nftState ? { action: nftAction, state: nftState } : null;
 
     const render = renderHook(() =>
       useOwnableState(chain, pkg, onError, archived, undefined, onPublicEventsChanged)
@@ -204,6 +210,104 @@ describe("widget bridge verification", () => {
       widgetWindow,
     };
   }
+
+  it("renders local widget state while ownership is pending, then enables holder actions", async () => {
+    const pending = deferred<any>();
+    const nftState = vi.fn(() => pending.promise);
+    const pkg = { title: "Local NFT", cid: "nft-cid", isDynamic: true, hasWidgetState: true,
+      contractActions: { actions: { example: {} } } } as unknown as TypedPackage;
+    const { result, widgetWindow } = setupHook({ pkg, staleStateDump: [], nftState });
+    serviceMap.ownables.init = vi.fn();
+    await act(async () => { await result.current.onLoad(); });
+
+    expect(nftState).toHaveBeenCalledTimes(1);
+    expect(widgetWindow.postMessage).toHaveBeenLastCalledWith(expect.objectContaining({
+      state: { stacked_blocks: 1 }, actions: { example: { enabled: false } },
+    }), "*");
+    expect(result.current.metadata.name).toBe("Local NFT");
+    expect(result.current.nftTransferEnabled).toBe(false);
+
+    await act(async () => {
+      pending.resolve({ ownership: { status: "minted", holder: "0xabc", blockNumber: "7" } });
+    });
+    expect(widgetWindow.postMessage).toHaveBeenLastCalledWith(expect.objectContaining({
+      state: { stacked_blocks: 1 }, actions: { example: { enabled: true } },
+    }), "*");
+    expect(result.current.nftTransferEnabled).toBe(true);
+    expect(nftState).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps local state visible with actions disabled when ownership is unavailable", async () => {
+    const pkg = { title: "Local NFT", cid: "nft-cid", isDynamic: true, hasWidgetState: true,
+      contractActions: { actions: { example: {} } } } as unknown as TypedPackage;
+    const nftState = vi.fn().mockRejectedValue(new Error("RPC offline"));
+    const { result, widgetWindow, onError } = setupHook({ pkg, staleStateDump: [], nftState });
+    serviceMap.ownables.init = vi.fn();
+    await act(async () => { await result.current.onLoad(); });
+    expect(widgetWindow.postMessage).toHaveBeenLastCalledWith(expect.objectContaining({
+      state: { stacked_blocks: 1 }, actions: { example: { enabled: false } },
+    }), "*");
+    expect(result.current.nftTransferEnabled).toBe(false);
+    expect(onError).not.toHaveBeenCalled();
+  });
+
+  it.each([0n, 120000000000000n])("shows a quoted action cost in the existing progress dialog: %s", async (value) => {
+    const pending = deferred<void>();
+    const action = vi.fn(async (_chain, _pkg, _action, _args, notifyCost) => {
+      await notifyCost({ method: "adjust", value });
+      await pending.promise;
+      throw new Error("Test complete");
+    });
+    const pkg = { contractActions: { actions: { example: { function: "adjust(uint256,uint8)" } } } } as unknown as TypedPackage;
+    const { chain, ctrl, messageHandler: handle, widgetWindow } = setupHook({ pkg, nftAction: action });
+    const running = handle({
+      source: widgetWindow,
+      data: { type: "contract_call", ownable_id: chain.id, action: "example", args: {} },
+    } as MessageEvent);
+    await act(async () => { await Promise.resolve(); });
+
+    expect(progressOpen).toHaveBeenCalledTimes(1);
+    expect(progressOpen).toHaveBeenCalledWith({
+      title: "Processing action",
+      steps: [{ id: "nftAction", label: "Call adjust" }],
+    });
+    expect(ctrl.updateStep).toHaveBeenCalledWith(0, {
+      label: "Call adjust",
+      cost: value > 0n ? "0.00012 ETH" : undefined,
+    });
+    expect(progressClose).not.toHaveBeenCalled();
+    pending.resolve();
+    await running;
+    expect(progressClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps an NFT action in flight without a request ID", async () => {
+    const pending = deferred<void>();
+    const action = vi.fn(async () => {
+      await pending.promise;
+      throw new Error("Test action failed");
+    });
+    const pkg = { contractActions: {} } as TypedPackage;
+    const { chain, messageHandler: handle, widgetWindow } = setupHook({ pkg, nftAction: action });
+    const data = { type: "contract_call", ownable_id: chain.id, action: "example", args: {} };
+
+    const first = handle({ source: widgetWindow, data } as MessageEvent);
+    await handle({ source: widgetWindow, data: { ...data, request_id: "second" } } as MessageEvent);
+
+    expect(action).toHaveBeenCalledTimes(1);
+    expect(widgetWindow.postMessage).toHaveBeenCalledWith(expect.objectContaining({
+      request_id: "second",
+      error: expect.objectContaining({ code: "ACTION_UNAVAILABLE" }),
+    }), "*");
+
+    pending.resolve();
+    await first;
+    expect(widgetWindow.postMessage).toHaveBeenLastCalledWith({
+      type: "contract_call_result",
+      ownable_id: chain.id,
+      error: { code: "ACTION_FAILED", message: "Test action failed" },
+    }, "*");
+  });
 
   it("shares one dynamic initialization across concurrent load calls", async () => {
     const pkg = {
@@ -286,8 +390,8 @@ describe("widget bridge verification", () => {
     expect(progressOpen).toHaveBeenCalledWith({
       title: "Processing action",
       steps: [
-        { id: "signEvent", label: "Sign the event" },
-        { id: "anchor", label: "Anchor the event" },
+        { id: "signEvent", label: "Sign event" },
+        { id: "anchor", label: "Anchor event" },
       ],
     });
   });

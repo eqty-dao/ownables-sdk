@@ -72,10 +72,10 @@ export function useOwnableTransfer(
     }
 
     const steps = [
-      { id: "signEvent", label: "Sign the event" },
+      { id: "signEvent", label: "Sign event" },
       { id: "hubUpload", label: "Upload to Hub" },
     ];
-    if (ownables.anchoring) steps.push({ id: "anchor", label: "Anchor the event" });
+    if (ownables.anchoring) steps.push({ id: "anchor", label: "Anchor event" });
 
     let controller: ProgressController | null = null;
     let activeStepIndex = 0;
