@@ -1,4 +1,3 @@
-import type { NftOwnership } from "@ownables/core";
 import { RefObject } from "react";
 import { Box, Button, IconButton, Link } from "@/components/ui";
 import {
@@ -39,7 +38,6 @@ interface OwnableDetailProps {
   isClosed: boolean;
   isTransferred: boolean;
   nftTransferEnabled?: boolean;
-  nftOwnership?: NftOwnership;
   trackedPublicEvents?: TimelinePublicEvent[];
   archived?: boolean;
   isHubAvailable?: boolean;
@@ -136,10 +134,6 @@ export default function OwnableDetail(props: OwnableDetailProps) {
               </p>
             )}
           </Box>
-          {info?.nft && <p className="text-meta break-all">
-            {props.nftOwnership?.status === "minted" ? `NFT holder: ${props.nftOwnership.holder}` :
-              props.nftOwnership?.status === "unminted" ? "NFT awaiting mint" : "NFT ownership unavailable"}
-          </p>}
           <OwnableActions
             className="lg:-mr-3"
             archived={archived}

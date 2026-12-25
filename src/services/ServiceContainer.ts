@@ -182,6 +182,7 @@ export default class ServiceContainer {
     this.register("nft", async (c) => {
       const hub = await c.get("hub");
       return new NftFlowService({
+        packages: await c.get("packages"),
         ownables: await c.get("ownables"),
         eventChains: await c.get("eventChains"),
         store: await c.get("idb"),

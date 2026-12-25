@@ -12,7 +12,8 @@ import reportWebVitals from "./reportWebVitals";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 import "@rainbow-me/rainbowkit/styles.css";
-import { RainbowKitProvider, getDefaultConfig } from "@rainbow-me/rainbowkit";
+import { RainbowKitProvider } from "@rainbow-me/rainbowkit";
+import { createWalletConfig } from "@/config/wallet";
 import { WagmiProvider, createConfig, http, mock, useConnect, useAccount } from "wagmi";
 import { base, baseSepolia } from "wagmi/chains";
 import { ServicesProvider } from "@/contexts/Services.context";
@@ -39,24 +40,7 @@ if (isE2E) {
     },
   });
 } else {
-  const walletConnectProjectId = (
-    import.meta.env.VITE_WALLETCONNECT_PROJECT_ID || ""
-  ).trim();
-  if (!walletConnectProjectId) {
-    // eslint-disable-next-line no-console
-    console.warn(
-      "RainbowKit: VITE_WALLETCONNECT_PROJECT_ID is not set. WalletConnect may be unavailable."
-    );
-  }
-  wagmiConfig = getDefaultConfig({
-    appName: "Ownable SDK",
-    projectId: walletConnectProjectId,
-    chains,
-    transports: {
-      [baseSepolia.id]: http(import.meta.env.VITE_BASE_SEPOLIA_RPC_URL || undefined),
-      [base.id]: http(import.meta.env.VITE_BASE_MAINNET_RPC_URL || undefined),
-    },
-  });
+  wagmiConfig = createWalletConfig();
 }
 
 function E2EAutoConnect() {

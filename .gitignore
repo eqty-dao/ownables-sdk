@@ -8,6 +8,7 @@ Cargo.lock
 ownables/*.zip
 ownables/storiedApes
 ownables/my-first
+ownables/my-nft
 ownables/*/assets/instantiate_msg.json
 ownablesOrig
 ownables/target

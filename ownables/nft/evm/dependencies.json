@@ -1,0 +1,4 @@
+{
+  "openzeppelin-contracts": "OpenZeppelin/openzeppelin-contracts@v5.1.0",
+  "forge-std": "foundry-rs/forge-std@v1.9.4"
+}

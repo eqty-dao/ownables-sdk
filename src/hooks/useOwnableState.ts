@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { EventChain } from "eqty-core";
-import type { NftConfirmation, NftOwnership, ReplayAttemptResult, StateDump } from "@ownables/core";
+import type { NftOwnership, ReplayAttemptResult, StateDump } from "@ownables/core";
 import type { TypedAttachment } from "@/interfaces/TypedAttachment";
 import { TypedMetadata, TypedOwnableInfo } from "@/interfaces/TypedOwnableInfo";
 import { TypedPackage } from "@/interfaces/TypedPackage";
@@ -13,6 +13,7 @@ import {
 } from "@/utils/ownableErrorMessage";
 import { useService } from "./useService";
 import { useAccount } from "wagmi";
+import { formatEther } from "viem";
 import { type ProgressController, useProgress, LogProgress } from "@/contexts/Progress.context";
 
 function getWidgetEmitEnvelope(msg: unknown): { eventType: string; payload: TypedDict } {
@@ -42,8 +43,7 @@ export function useOwnableState(
   onPublicEventsChanged?: (
     entryId: string,
     replay: ReplayAttemptResult
-  ) => void | Promise<void>,
-  confirmNft?: (details: NftConfirmation) => Promise<void>
+  ) => void | Promise<void>
 ) {
   const ownables = useService("ownables");
   const eventChains = useService("eventChains");
@@ -64,7 +64,8 @@ export function useOwnableState(
   const [applied, setApplied] = useState<any>(appliedRef.current);
   const [stateDump, setStateDump] = useState<StateDump>([]);
   const [nftOwnership, setNftOwnership] = useState<NftOwnership>();
-  const nftRequest = useRef<string | null>(null);
+  const nftOwnershipRef = useRef<NftOwnership | undefined>(undefined);
+  const nftActionInProgress = useRef(false);
   const [info, setInfo] = useState<TypedOwnableInfo | undefined>(undefined);
   const [metadata, setMetadata] = useState<TypedMetadata>({
     name: pkg?.title ?? "",
@@ -116,8 +117,7 @@ export function useOwnableState(
       const effective = sd ?? stateDump;
 
       const infoResp = (await ownables.rpc(chain.id).query({ get_info: {} }, effective)) as TypedOwnableInfo;
-      const ownership = infoResp.nft && pkg.contractActions ? await readNftOwnership() : undefined;
-      setNftOwnership(ownership);
+      const ownership = infoResp.nft ? nftOwnershipRef.current : undefined;
       if (pkg.hasWidgetState) {
         ownables.setWidgetWindow(
           chain.id,
@@ -128,7 +128,7 @@ export function useOwnableState(
           .query({ get_widget_state: {} }, effective);
         iframeRef.current?.contentWindow?.postMessage(
           { ownable_id: chain.id, state: widgetState, ...(pkg.contractActions ? {
-            actions: { set_mood: { enabled: !archived && ownership?.status === "minted" && ownership.holder.toLowerCase() === effectiveAddress } },
+            actions: Object.fromEntries(Object.keys(pkg.contractActions.actions).map(action => [action, { enabled: !archived && ownership?.status === "minted" && ownership.holder.toLowerCase() === effectiveAddress }])),
           } : {}) },
           "*"
         );
@@ -139,7 +139,7 @@ export function useOwnableState(
         ? ((await ownables
             .rpc(chain.id)
             .query({ get_metadata: {} }, effective)) as TypedMetadata)
-        : metadata;
+        : undefined;
 
       const consumed = pkg.isConsumable
         ? await ownables.rpc(chain.id).query({ is_consumed: {} }, effective).catch(() => false) as boolean
@@ -158,19 +158,46 @@ export function useOwnableState(
         : [];
 
       setInfo(infoResp);
-      setMetadata(metadataResp);
+      if (metadataResp) setMetadata(metadataResp);
       setAttachments(attachmentRows);
       setIsConsumed(consumed);
       setIsClosed(closed);
     },
-    [archived, chain.id, effectiveAddress, metadata, ownables, pkg, readNftOwnership, stateDump]
+    [archived, chain.id, effectiveAddress, ownables, pkg, stateDump]
   );
+
+  const refreshRef = useRef(refresh);
+  refreshRef.current = refresh;
 
   useEffect(() => {
     if (!initialized || !pkg?.contractActions) return;
-    const timer = window.setInterval(() => { void refresh().catch(() => setNftOwnership(undefined)); }, 5000);
-    return () => window.clearInterval(timer);
-  }, [initialized, pkg?.contractActions, refresh]);
+    let active = true;
+    let pending = false;
+    const checkOwnership = async () => {
+      if (pending) return;
+      pending = true;
+      try {
+        const ownership = await readNftOwnership();
+        if (!active) return;
+        nftOwnershipRef.current = ownership;
+        setNftOwnership(ownership);
+        await refreshRef.current();
+      } catch {
+        if (active) {
+          nftOwnershipRef.current = undefined;
+          setNftOwnership(undefined);
+        }
+      } finally {
+        pending = false;
+      }
+    };
+    void checkOwnership();
+    const timer = window.setInterval(() => { void checkOwnership(); }, 5000);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+    };
+  }, [initialized, pkg?.contractActions, readNftOwnership]);
 
   const applyPublicEventReplay = useCallback(
     async (replay: ReplayAttemptResult): Promise<void> => {
@@ -375,18 +402,29 @@ export function useOwnableState(
       if (!frame || frame !== event.source) throw new Error("Not allowed to execute msg on other Ownable");
       if (event.data.type === "contract_call") {
         const { request_id, action, args } = event.data;
-        if (typeof request_id !== "string" || !request_id.length || request_id.length > 128) return;
+        if (request_id !== undefined && (typeof request_id !== "string" || !request_id.length || request_id.length > 128)) return;
         const reply = (result: object) => frame.postMessage({
-          type: "contract_call_result", ownable_id: chain.id, request_id, ...result,
+          type: "contract_call_result",
+          ownable_id: chain.id,
+          ...(request_id === undefined ? {} : { request_id }),
+          ...result,
         }, "*");
-        if (!nft || !pkg?.contractActions || !confirmNft || archived || nftRequest.current) {
+        if (!nft || !pkg?.contractActions || archived || nftActionInProgress.current) {
           reply({ error: { code: "ACTION_UNAVAILABLE", message: "NFT action is unavailable" } });
           return;
         }
-        nftRequest.current = request_id;
-        const [ctrl] = progress.open({ title: "Changing NFT mood", steps: [{ id: "nftAction", label: "Confirm NFT transaction" }] });
+        nftActionInProgress.current = true;
+        const method = typeof action === "string"
+          ? pkg.contractActions.actions?.[action]?.function?.split("(")[0]
+          : undefined;
+        const [ctrl] = progress.open({ title: "Processing action", steps: [{ id: "nftAction", label: method ? `Call ${method}` : "Call NFT contract" }] });
         try {
-          const result = await nft.action(chain, pkg, action, args, confirmNft);
+          const result = await nft.action(chain, pkg, action, args, async (details) => {
+            ctrl.updateStep(0, {
+              label: `Call ${details.method}`,
+              cost: details.value > 0n ? `${formatEther(details.value)} ETH` : undefined,
+            });
+          });
           await applyPublicEventReplay(result.replay);
           await onPublicEventsChanged?.(chain.id, result.replay);
           reply({ transaction_hash: result.transactionHash });
@@ -394,7 +432,7 @@ export function useOwnableState(
           reply({ error: { code: isWalletRejection(error) ? "WALLET_REJECTED" : "ACTION_FAILED", message: ownableErrorMessage(error) } });
         } finally {
           ctrl.close();
-          nftRequest.current = null;
+          nftActionInProgress.current = false;
         }
         return;
       }
@@ -413,9 +451,9 @@ export function useOwnableState(
 
         const steps = isEmit
           ? [{ id: "emitPublicEvent", label: "Emit the public event" }]
-          : [{ id: "signEvent", label: "Sign the event" }];
+          : [{ id: "signEvent", label: "Sign event" }];
         if (!isEmit && ownables?.anchoring) {
-          steps.push({ id: "anchor", label: "Anchor the event" });
+          steps.push({ id: "anchor", label: "Anchor event" });
         }
 
         const [nextController, onProgress] = progress.open({ title: "Processing action", steps });
@@ -454,7 +492,7 @@ export function useOwnableState(
         }
       }
     },
-    [applyPublicEventReplay, archived, chain, confirmNft, emit, execute, info?.nft, nft, onPublicEventsChanged, onError, ownables, pkg, progress]
+    [applyPublicEventReplay, archived, chain, emit, execute, info?.nft, nft, onPublicEventsChanged, onError, ownables, pkg, progress]
   );
 
   useEffect(() => {

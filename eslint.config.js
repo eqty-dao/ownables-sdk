@@ -17,6 +17,7 @@ export default tseslint.config(
       "node_modules/**",
       "ownables/**/pkg/**",
       "ownables/**/schema/**",
+      "ownables/**/evm/**",
       "public/**",
       "src/verification/**",
     ],

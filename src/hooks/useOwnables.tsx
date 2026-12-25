@@ -1,4 +1,3 @@
-import { useNftConfirmation } from "./useNftConfirmation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { EventChain } from "eqty-core";
 import type { ReconciledPublicEvent, ReplayAttemptResult } from "@ownables/core";
@@ -17,6 +16,7 @@ import {
 import { maybePackageInfo } from "@/utils/maybePackageInfo";
 import { Button } from "@/components/ui";
 import useEffectiveWallet from "@/hooks/useEffectiveWallet";
+import { formatEther } from "viem";
 
 export interface NftForgeOptions {
   network: string;
@@ -104,7 +104,6 @@ export function useOwnables({ onSelect }: UseOwnablesOptions) {
 
   const ownableService = useService("ownables");
   const nft = useService("nft");
-  const confirmNft = useNftConfirmation();
   const packageService = useService("packages");
   const relayService = useService("relay");
   const idb = useService("idb");
@@ -568,11 +567,11 @@ export function useOwnables({ onSelect }: UseOwnablesOptions) {
     let controller: ProgressController | null = null;
     let activeStepIndex = 0;
     try {
-      const steps = [{ id: "signEvent", label: "Sign the event" }];
-      if (ownableService.anchoring || binding) steps.push({ id: "anchorEvent", label: "Anchor the event" });
+      const steps = [{ id: "signEvent", label: "Sign event" }];
+      if (ownableService.anchoring || binding) steps.push({ id: "anchorEvent", label: "Anchor event" });
       if (binding) {
         steps.unshift({ id: "verifyNft", label: "Verify the NFT collection" });
-        steps.push({ id: "hubUpload", label: "Publish to Hub" }, { id: "mintNft", label: "Mint the NFT" });
+        steps.push({ id: "hubUpload", label: "Publish to Hub" }, { id: "mintNft", label: "Mint NFT" });
       }
       const [ctrl, onProgress] = progress.open({ title: `Forging ${pkg.title}`, steps });
       controller = ctrl;
@@ -580,15 +579,27 @@ export function useOwnables({ onSelect }: UseOwnablesOptions) {
       const isCurrentAction = () => mountedRef.current && activeProgressRef.current === ctrl;
       const trackedProgress: LogProgress = (stepId, meta) => {
         const completedIndex = steps.findIndex((step) => step.id === stepId);
+        if (stepId === "mintNft") {
+          activeStepIndex = completedIndex;
+          ctrl.setActive(completedIndex);
+          return;
+        }
         if (completedIndex >= 0) activeStepIndex = Math.min(completedIndex + 1, steps.length - 1);
         onProgress(stepId, meta);
       };
       if (binding && !nft) throw new Error("NFT service not ready");
       const result = binding
-        ? await nft!.forge(pkg, { network: binding.network, address: binding.address }, binding.recipient, trackedProgress, confirmNft)
+        ? await nft!.forge(pkg, { network: binding.network, address: binding.address }, binding.recipient, trackedProgress, async (details) => {
+            if (!isCurrentAction()) throw new Error("Issuance is no longer active");
+            const index = steps.findIndex((step) => step.id === "mintNft");
+            ctrl.updateStep(index, {
+              cost: details.value > 0n ? `${formatEther(details.value)} ETH` : undefined,
+            });
+          })
         : await ownableService.create(pkg, trackedProgress);
       if (!binding) await ownableService.init(result.chain, pkg.cid, pkg.uniqueMessageHash);
       if (!isCurrentAction()) return;
+      if (binding) onProgress("mintNft");
       setOwnables((prev) => [...prev, { chain: result.chain, package: pkg.cid }]);
       onSelect(result.chain.id);
 
@@ -627,7 +638,7 @@ export function useOwnables({ onSelect }: UseOwnablesOptions) {
       );
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ownableService, nft, confirmNft, progress, chainId, onSelect, showError]);
+  }, [ownableService, nft, progress, chainId, onSelect, showError]);
 
   const addImportedOwnable = useCallback(async (pkg: TypedPackage) => {
     const { chain, cid, uniqueMessageHash } = pkg;
@@ -639,6 +650,11 @@ export function useOwnables({ onSelect }: UseOwnablesOptions) {
       throw new Error("Ownable service not ready");
     }
 
+    const binding = chain.events[0]?.parsedData?.nft;
+    if (binding && binding.id === undefined) {
+      if (!nft) throw new Error("NFT service not ready");
+      await nft.verifyImport(chain);
+    }
     const current = await ownableService.init(chain, cid, uniqueMessageHash);
 
     setOwnables((prev) => [
@@ -646,7 +662,7 @@ export function useOwnables({ onSelect }: UseOwnablesOptions) {
       { chain: current, package: cid, uniqueMessageHash },
     ]);
     onSelect(chain.id);
-  }, [onSelect, ownableService]);
+  }, [nft, onSelect, ownableService]);
 
   const relayImport = useCallback(async (packages: TypedPackage[] | null, triggerRefresh: boolean) => {
     if (!packages?.length) {

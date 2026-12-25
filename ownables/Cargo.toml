@@ -3,6 +3,7 @@ members = [
   "antenna",
   "armor",
   "basic",
+  "nft",
   "paint",
   "potion",
   "robot",

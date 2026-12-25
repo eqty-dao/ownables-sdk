@@ -1,6 +1,7 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import path from "path";
+import { configDefaults } from "vitest/config";
 
 export default defineConfig({
   plugins: [react()],
@@ -22,10 +23,11 @@ export default defineConfig({
     },
     watch: {
       usePolling: process.env.VITE_USE_POLLING === "1",
-      ignored: ["**/.letsrunit/**"],
+      ignored: ["**/.letsrunit/**", "**/evm/lib/**", "**/evm/out/**", "**/evm/cache/**", "**/evm/broadcast/**"],
     }
   },
   test: {
+    exclude: [...configDefaults.exclude, "**/evm/lib/**"],
     setupFiles: ["./src/test/setup.ts"],
     environment: "jsdom",
     globals: true,

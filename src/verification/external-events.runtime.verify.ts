@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import JSZip from "jszip";
 import { Event, EventChain } from "eqty-core";
 import { decode, encode } from "cbor-x";
 import { EQTYService } from "@ownables/adapter-viem";
@@ -43,7 +44,12 @@ class MemoryIDB {
     return Array.from(this.stores.get(store)?.values() ?? []);
   }
 
-  async setAll(data: Record<string, any>): Promise<void> {
+  async setAll(data: Record<string, any> | string, entries?: Map<string, any>): Promise<void> {
+    if (typeof data === "string") {
+      if (!this.stores.has(data)) this.stores.set(data, new Map());
+      for (const [key, value] of entries ?? []) this.stores.get(data)!.set(key, value);
+      return;
+    }
     for (const [store, value] of Object.entries(data)) {
       if (!this.stores.has(store)) this.stores.set(store, new Map());
       const target = this.stores.get(store)!;
@@ -124,7 +130,11 @@ function createOwnableService(
     stateStore: idb as any,
     eventChains: eventChains as any,
     anchorProvider: eqty as any,
-    packages: {} as any,
+    packages: {
+      async zip() {
+        return new JSZip().file("package.json", JSON.stringify({ name: "runtime-fixture", version: "0.1.0" }));
+      },
+    } as any,
     runtimeSource: {} as any,
     runtimeRpc: {} as any,
     replay: new PublicEventReplayService(),
@@ -257,6 +267,15 @@ async function verifyConsumeFlow() {
 
   const consumable = EventChain.create(eqty.address, eqty.chainId);
   const consumer = EventChain.create(eqty.address, eqty.chainId);
+  for (const chain of [consumable, consumer]) {
+    await eqty.sign(new Event({
+      "@context": "instantiate_msg.json",
+      ownable_id: chain.id,
+      network_id: eqty.chainId,
+      package: "runtime-fixture",
+    }).addTo(chain));
+  }
+  const signedBeforeConsume = eqty.signed.length;
 
   eventChains.setStateDump(consumable.id, consumable.state.hex, []);
   eventChains.setStateDump(consumer.id, consumer.state.hex, []);
@@ -282,7 +301,7 @@ async function verifyConsumeFlow() {
     consumable.id,
     "ingest source id must match consumable chain id"
   );
-  assert.equal(eqty.signed.length, 2, "consume flow should sign both producer and consumer events");
+  assert.equal(eqty.signed.length - signedBeforeConsume, 2, "consume flow should sign both producer and consumer events");
 }
 
 async function verifyRegisterPublicEventFlow() {
