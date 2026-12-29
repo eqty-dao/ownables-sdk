@@ -22,7 +22,7 @@ an empty wallet that is ready to import Ownable packages.
 In the wallet, click **Issue an Ownable**, then **Upload Package** and select a zipped package. The packages are located
 in the `ownables` folder. After the upload, select the package under **Available Packages** to issue the Ownable.
 
-Please read the [documentation](https://docs.ltonetwork.com/ownables/what-are-ownables) to learn more about Ownables.
+Please read the [documentation](https://docs.ownables.me/) to learn more about Ownables.
 
 # SDK Wallet
 
