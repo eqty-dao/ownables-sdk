@@ -16,11 +16,11 @@ yarn ownables:build
 yarn start
 ```
 
-Once that is done, navigate to http://localhost:3000/ and you should see an empty wallet that is ready to import Ownable
-packages.
+Once that is done, navigate to http://localhost:3000/ and connect a wallet (for example MetaMask). You should then see
+an empty wallet that is ready to import Ownable packages.
 
-In the wallet, click the ＋ icon at the bottom right. This will open an action menu in which we can choose to import a
-new Ownable from a file and select a zipped package. The packages are located in the `ownables` folder.
+In the wallet, click **Issue an Ownable**, then **Upload Package** and select a zipped package. The packages are located
+in the `ownables` folder. After the upload, select the package under **Available Packages** to issue the Ownable.
 
 Please read the [documentation](https://docs.ltonetwork.com/ownables/what-are-ownables) to learn more about Ownables.
 
