@@ -159,7 +159,7 @@ export default class ServiceContainer {
               const typedData = {
                 address: address as `0x${string}`,
                 domain,
-                types: { Event: types.Event },
+                types: { ...types, Event: types.Event },
                 primaryType: "Event" as const,
                 message,
                 signature: signature as `0x${string}`,
