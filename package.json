@@ -29,7 +29,7 @@
     "cbor-x": "^1.6.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
-    "eqty-core": "1.2.0",
+    "eqty-core": "1.2.1",
     "ipfs-unixfs-importer": "^16.1.4",
     "jszip": "^3.10.1",
     "lucide-react": "^0.577.0",
