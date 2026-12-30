@@ -9,7 +9,8 @@ Feature: Transfer and import through Hub
     And I click button "Close settings"
     And I click button "Issue an Ownable"
     And I click button "Robot An adorable robot companion"
-    Then heading "Robot" is visible
+    Then the page does not contain text "Forging Robot"
+    And heading "Robot" is visible
     And the ownable widget is ready
     When I click button "More options"
     And I click menuitem "Transfer"
