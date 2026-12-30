@@ -28,11 +28,14 @@ import {
   expectHubStreamRequest,
   expectLatestHubStreamQuery,
   expectLatestWidgetActionMessage,
+  expectPrivateChainUnchanged,
+  indexExternalStackEvent,
   expectLaterHubStreamRequest,
   expectTrackedPublicEventCount,
   expectTrackedPublicEventStatus,
   expectVisiblePublicEventRows,
   rememberCurrentOwnableId,
+  rememberPrivateChain,
   repeatCurrentOwnablePublicEventStream,
   resetHubTransport,
   runHubIndexer,
@@ -85,6 +88,27 @@ When('the ownable widget is ready', async function () {
 
 Then('the Block Stack widget shows {int} cubes', async function (count: number) {
   await expectBlockStackCubeCount(this.page, count);
+});
+
+When('I remember the current private event chain', async function () {
+  await rememberPrivateChain(this as PublicEventsWorld);
+});
+
+Then('the current private event chain is unchanged', async function () {
+  await expectPrivateChainUnchanged(this as PublicEventsWorld);
+});
+
+When('the Hub indexes an external stack event for {int} blocks', async function (count: number) {
+  await indexExternalStackEvent(this.page, count);
+});
+
+When('I reload the wallet and reopen Block Stack', async function () {
+  await this.page.reload();
+  await this.page
+    .getByRole('navigation', { name: 'Ownable list' })
+    .getByRole('button')
+    .filter({ hasText: /block stack/i })
+    .click();
 });
 
 When('I start recording widget action messages', async function () {

@@ -5,7 +5,10 @@ import { spawn, spawnSync, type ChildProcess } from 'node:child_process';
 import { request as httpRequest } from 'node:http';
 import { createConnection } from 'node:net';
 import { fileURLToPath } from 'node:url';
+import { Binary } from 'eqty-core';
+import { createPublicClient, createWalletClient, encodeAbiParameters, http, parseAbi } from 'viem';
 import { mnemonicToAccount } from 'viem/accounts';
+import { baseSepolia } from 'viem/chains';
 import { loadE2ERuntimeEnvironment } from './e2e-runtime.ts';
 
 loadE2ERuntimeEnvironment();
@@ -113,6 +116,7 @@ export interface PublicEventsWorld {
     publicEventStreams: PublicEventStreamRequest[];
   };
   rememberedOwnableIds?: Record<string, string>;
+  privateChainBeforePublicEvents?: unknown;
   latestPublicEventStreamRequest?: PublicEventStreamRequest;
   capturedPublicEventView?: CapturedPublicEventView;
   __publicEventBrowserDiagnostics?: PublicEventBrowserDiagnostics;
@@ -474,6 +478,63 @@ async function currentOwnableId(page: Page): Promise<string> {
   }
 
   return ids[ids.length - 1]!;
+}
+
+async function currentPrivateChain(page: Page): Promise<unknown> {
+  const idbName = await resolveOwnablesDatabaseName(page);
+  const ownableId = await currentOwnableId(page);
+  return page.evaluate(async ({ idbName, ownableId }) => {
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      const request = indexedDB.open(idbName);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    try {
+      return await new Promise((resolve, reject) => {
+        const store = db.transaction(`ownable:${ownableId}`, 'readonly').objectStore(`ownable:${ownableId}`);
+        const request = store.get('chain');
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+    } finally {
+      db.close();
+    }
+  }, { idbName, ownableId });
+}
+
+export async function rememberPrivateChain(world: PublicEventsWorld): Promise<void> {
+  world.privateChainBeforePublicEvents = await currentPrivateChain(world.page);
+  expect(world.privateChainBeforePublicEvents).toBeDefined();
+}
+
+export async function expectPrivateChainUnchanged(world: PublicEventsWorld): Promise<void> {
+  expect(world.privateChainBeforePublicEvents).toBeDefined();
+  expect(await currentPrivateChain(world.page)).toEqual(world.privateChainBeforePublicEvents);
+}
+
+export async function indexExternalStackEvent(page: Page, count: number): Promise<void> {
+  const rpcUrl = process.env.E2E_RPC_URL;
+  const anchorAddress = process.env.VITE_BASE_SEPOLIA_ANCHOR_ADDRESS as `0x${string}` | undefined;
+  if (!rpcUrl || !anchorAddress) throw new Error('The local E2E Anchor is unavailable');
+
+  const ownableId = await currentOwnableId(page);
+  const account = mnemonicToAccount(process.env.VITE_E2E_MNEMONIC?.trim() || DEFAULT_E2E_MNEMONIC);
+  const transport = http(rpcUrl);
+  const publicClient = createPublicClient({ chain: baseSepolia, transport });
+  const walletClient = createWalletClient({ account, chain: baseSepolia, transport });
+  const transactionHash = await walletClient.writeContract({
+    address: anchorAddress,
+    abi: parseAbi(['function emitPublicEvent(bytes32 subjectId, string eventType, bytes data) payable']),
+    functionName: 'emitPublicEvent',
+    args: [
+      Binary.fromHex(ownableId).hash().hex as `0x${string}`,
+      'stack',
+      encodeAbiParameters([{ type: 'uint8' }], [count]),
+    ],
+  });
+  const receipt = await publicClient.waitForTransactionReceipt({ hash: transactionHash });
+  expect(receipt.status).toBe('success');
+  runHubIndexer();
 }
 
 async function trackedPublicEvents(page: Page, ownableId: string): Promise<TrackedPublicEventRecord[]> {

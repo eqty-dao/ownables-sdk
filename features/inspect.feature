@@ -4,7 +4,8 @@ Feature: Inspect
     Given I'm on the homepage
     When I click button "Issue an Ownable"
     And I click button "Robot An adorable robot companion"
-    Then heading "Robot" is visible
+    Then the page does not contain text "Forging Robot"
+    And heading "Robot" is visible
     And the page contains text "An adorable robot companion"
     When I click button "More information"
     Then the page contains text "Signed by:"

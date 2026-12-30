@@ -330,12 +330,8 @@ async function verifyRegisterPublicEventFlow() {
   await service.registerPublicEvent(chain, publicEvent);
 
   assert.equal(rpc.calls.register.length, 1, "duplicate public event replay must be ignored");
-  assert.equal(eqty.signed.length, 1, "deduped public event should sign once");
-  assert.equal(
-    eqty.signed[0].parsedData["@context"],
-    "register_msg.json",
-    "registerPublicEvent must persist a register replay event"
-  );
+  assert.equal(eqty.signed.length, 0, "public replay must never request a signature");
+  assert.equal(chain.events.length, 0, "public replay must leave the private chain intact");
 }
 
 async function verifyEncodePublicEventBridge() {
@@ -372,6 +368,8 @@ async function verifyEmitPublicEventFlow() {
 
   assert.equal(rpc.calls.encodePublicEvent.length, 1, "emit flow must encode the public event");
   assert.equal(eqty.emitted.length, 1, "emit flow must publish through EQTY");
+  assert.equal(eqty.signed.length, 0, "the receipt must not request another signature");
+  assert.equal(chain.events.length, 0, "the receipt must leave the private chain intact");
   assert.equal(
     rpc.calls.register.length,
     1,

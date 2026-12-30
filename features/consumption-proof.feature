@@ -8,7 +8,8 @@ Feature: Verify consumed Ownables
     And I click button "Close settings"
     And I click button "Issue an Ownable"
     And I click button "Robot An adorable robot companion"
-    Then heading "Robot" is visible
+    Then the page does not contain text "Forging Robot"
+    And heading "Robot" is visible
     When I click button "Issue an Ownable Create a new ownable from a package"
     And I click button "Paint Consumable for Robot"
     And I click button "Use Item"
@@ -28,7 +29,8 @@ Feature: Verify consumed Ownables
     Given I'm on the homepage
     When I click button "Issue an Ownable"
     And I click button "Robot An adorable robot companion"
-    Then heading "Robot" is visible
+    Then the page does not contain text "Forging Robot"
+    And heading "Robot" is visible
     When I click button "Issue an Ownable Create a new ownable from a package"
     And I click button "Paint Consumable for Robot"
     And I click button "Use Item"

@@ -7,7 +7,8 @@ Feature: Dossier
     And I set field "Name *" to "Dossier"
     And I set field "Description" to "A living file dossier"
     And I click button "Create Ownable"
-    Then heading "Dossier" is visible
+    Then the page does not contain text "Forging Dossier"
+    And heading "Dossier" is visible
     And the page contains button "Add files"
 
   Scenario: Add a file from the dossier details screen
