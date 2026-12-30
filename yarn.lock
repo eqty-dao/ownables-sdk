@@ -2420,7 +2420,7 @@ __metadata:
     class-variance-authority: "npm:^0.7.1"
     clsx: "npm:^2.1.1"
     css.escape: "npm:1.5.1"
-    eqty-core: "npm:^1.1.1"
+    eqty-core: "npm:1.2.0"
     eslint: "npm:^10.6.0"
     eslint-config-prettier: "npm:^10.1.8"
     eslint-plugin-react-hooks: "npm:^7.1.1"
@@ -6765,13 +6765,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"eqty-core@npm:^1.1.1":
-  version: 1.1.1
-  resolution: "eqty-core@npm:1.1.1"
+"eqty-core@npm:1.2.0, eqty-core@npm:^1.1.1":
+  version: 1.2.0
+  resolution: "eqty-core@npm:1.2.0"
   dependencies:
     "@noble/hashes": "npm:^2.2.0"
     "@scure/base": "npm:^2.2.0"
-  checksum: 10c0/5c562e2b55aa85d0113b25dca49694846e79698e0f5e65e34a7c6ff0bb0f913aabe430deae2b85cfab5b62a4c1b86200f6d224b93c65af5dbfda4ecccb9f2de6
+  checksum: 10c0/0adf32f7a9b06a653cfb580e2814b25e9ffe532ca3fba4c837de9e77863fc6b91adb38b33e15346ecbf9e9d61b447412886b05dc3142eb447cff3e93e4458b90
   languageName: node
   linkType: hard
 
