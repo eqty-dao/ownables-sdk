@@ -2,6 +2,7 @@ import allInlineModule from 'all-inline';
 import type { PackageAssetIO } from '@ownables/core';
 import React, { RefObject, useLayoutEffect, useRef } from 'react';
 import { useService } from '@/hooks/useService';
+import widgetAssets from '@/assets/widget-assets.js?raw';
 
 type AllInline = (
   doc: Document,
@@ -34,6 +35,9 @@ async function generateWidgetHTML(
     }
   );
 
+  const assetBridge = doc.createElement('script');
+  assetBridge.textContent = widgetAssets;
+  doc.head.prepend(assetBridge);
   return `<!DOCTYPE html>\n${doc.documentElement.outerHTML}`;
 }
 
@@ -55,16 +59,37 @@ function OwnableFrameInner(props: OwnableFrameProps) {
 
   // Set srcdoc exactly once on mount
   useLayoutEffect(() => {
+    const iframe = props.iframeRef.current;
+    if (!packages || !iframe) return;
     let cancelled = false;
-    (async () => {
-      if (!packages || !props.iframeRef.current) return;
-      const html = await generateWidgetHTML(packages, init.current.packageCid);
-      if (!cancelled && props.iframeRef.current) {
-        props.iframeRef.current.srcdoc = html;
+    const { packageCid } = init.current;
+    const readAsset = async (event: MessageEvent) => {
+      const port = event.ports[0];
+      if (event.source !== iframe.contentWindow || event.data?.type !== 'read_asset' || !port) return;
+      const path = event.data.path;
+      try {
+        if (typeof path !== 'string' || path.length > 512 ||
+            path.split('/').some(part => !part || part === '.' || part === '..')) {
+          port.postMessage(null);
+          return;
+        }
+        const data = await packages.getAsset(packageCid, path, (reader, blob) => reader.readAsArrayBuffer(blob));
+        if (data instanceof ArrayBuffer) port.postMessage(data, [data]);
+        else port.postMessage(null);
+      } catch {
+        port.postMessage(null);
+      } finally {
+        port.close();
       }
+    };
+    window.addEventListener('message', readAsset);
+    (async () => {
+      const html = await generateWidgetHTML(packages, packageCid);
+      if (!cancelled) iframe.srcdoc = html;
     })();
     return () => {
       cancelled = true;
+      window.removeEventListener('message', readAsset);
     };
     // empty deps, intentional one-time init
     // eslint-disable-next-line react-hooks/exhaustive-deps
