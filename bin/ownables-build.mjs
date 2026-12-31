@@ -144,10 +144,12 @@ function buildPackage(name) {
 
     const crateName = packageName.replaceAll('-', '_');
     const wasmPath = `./ownables/target/wasm32-unknown-unknown/release/${crateName}.wasm`;
+    const widgetWasmPath = wasmPath.replace(/\.wasm$/, '_widget.wasm');
 
     rmSync(join(dir, 'pkg'), { recursive: true, force: true });
     mkdirSync(join(dir, 'pkg'), { recursive: true });
     rmSync(wasmPath, { force: true });
+    rmSync(widgetWasmPath, { force: true });
 
     run('cargo', ['build', '-p', packageName, '--target', 'wasm32-unknown-unknown', '--release'], {
       cwd: './ownables',
@@ -188,6 +190,9 @@ function buildPackage(name) {
     const schemaFiles = readdirSync(join(dir, 'schema'))
       .filter((entry) => entry.endsWith('.json'))
       .map((entry) => join(dir, 'schema', entry));
+    const widgetWasm = join(dir, 'pkg', 'widget.wasm');
+    const hasWidgetWasm = existsSync(widgetWasmPath);
+    if (hasWidgetWasm) cpSync(widgetWasmPath, widgetWasm);
 
     run('zip', [
       '-r',
@@ -195,6 +200,7 @@ function buildPackage(name) {
       `./ownables/${name}.zip`,
       join(dir, 'assets'),
       join(dir, 'pkg', 'ownable_bg.wasm'),
+      ...(hasWidgetWasm ? [widgetWasm] : []),
       join(dir, 'pkg', 'package.json'),
       ...schemaFiles,
       ...(existsSync(join(dir, 'contract-actions.json')) ? [join(dir, 'contract-actions.json')] : []),
