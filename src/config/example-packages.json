@@ -20,6 +20,11 @@
     "description": "Ride for HODLers"
   },
   {
+    "title": "Orbital Invaders",
+    "name": "ownable-orbital-invaders",
+    "description": "Defend orbit in a three-wave arcade shooter"
+  },
+  {
     "title": "Paint",
     "name": "ownable-paint",
     "description": "Consumable for Robot"

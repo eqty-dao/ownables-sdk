@@ -129,3 +129,174 @@ function burst(x, y, age, large) {
   context.stroke();
   context.restore();
 }
+
+function showStatus(message) {
+  $("status").textContent = message;
+  $("status").hidden = !message;
+}
+
+function readGame() {
+  if (!loadedGame) {
+    loadedGame = Promise.all([assets.read("widget.wasm"), assets.read("orbit.webp")])
+      .then(async ([bytes, image]) => {
+        const { instance } = await WebAssembly.instantiate(bytes);
+        const backdrop = URL.createObjectURL(new Blob([image], { type: "image/webp" }));
+        $("flight").style.setProperty("--backdrop", `url("${backdrop}")`);
+        return instance.exports;
+      })
+      .catch((error) => {
+        loadedGame = null;
+        throw error;
+      });
+  }
+  return loadedGame;
+}
+
+function requestStart() {
+  if (!ownableId || entering) return;
+  entering = true;
+  $("start").disabled = true;
+  showStatus("Starting…");
+  window.parent.postMessage({ type: "fullscreen_request", ownable_id: ownableId }, "*");
+  void readGame().catch(() => {
+    entering = false;
+    $("start").disabled = false;
+    showStatus("Unable to load the game.");
+  });
+}
+
+function syncView() {
+  $("start-screen").hidden = fullscreen;
+  $("rotate").hidden = !fullscreen || landscape.matches;
+  $("flight").hidden = !fullscreen || !landscape.matches;
+  if (!fullscreen || !landscape.matches) {
+    keys.clear();
+    pointer = null;
+    cancelAnimationFrame(animationFrame);
+    animationFrame = 0;
+    lastFrame = 0;
+  } else if (game && !animationFrame) {
+    animationFrame = requestAnimationFrame(animate);
+  }
+}
+
+async function startFlight() {
+  try {
+    const ready = await readGame();
+    if (!fullscreen) return;
+    game = ready;
+    game.start();
+    context ??= canvas.getContext("2d");
+    $("result").hidden = true;
+    showStatus("");
+    syncView();
+  } catch {
+    // The error is shown on the start screen after fullscreen is closed.
+    showStatus("Unable to load the game.");
+    $("result-title").textContent = "Unable to load";
+    $("result-score").textContent = "Exit fullscreen and try again.";
+    $("restart").hidden = true;
+    $("result").hidden = false;
+  }
+}
+
+window.addEventListener("message", (event) => {
+  const message = event.data;
+  if (event.source !== window.parent || typeof message?.ownable_id !== "string") return;
+  if (!ownableId && "state" in message) {
+    ownableId = message.ownable_id;
+    $("start").disabled = false;
+  }
+  if (message.ownable_id !== ownableId || message.type !== "fullscreen_state") return;
+  entering = false;
+  $("start").disabled = false;
+  if (message.fullscreen && !fullscreen) {
+    fullscreen = true;
+    game = null;
+    $("result").hidden = true;
+    $("restart").hidden = false;
+    syncView();
+    void startFlight();
+  } else if (!message.fullscreen) {
+    fullscreen = false;
+    game = null;
+    syncView();
+    showStatus(message.error ? "Fullscreen is unavailable." : "");
+  }
+});
+
+function updateText(id, value) {
+  if ($(id).textContent !== value) $(id).textContent = value;
+}
+
+function render(frame) {
+  const [state, score, wave, health, intro, time, bossHealth, count] = frame;
+  updateText("score", String(score).padStart(6, "0"));
+  const waveLabel = String(wave).padStart(2, "0") + " ";
+  if ($("wave").firstChild.textContent !== waveLabel) $("wave").firstChild.textContent = waveLabel;
+  updateText("hull", Array.from({ length: 3 }, (_, i) => i < health ? "◆" : "◇").join(" "));
+  $("hull").setAttribute("aria-label", health + " lives");
+  $("wave-alert").hidden = intro <= 0;
+  if (intro > 0) updateText("wave-alert", ["", "Wave 01", "Wave 02", "Final wave"][wave]);
+  $("boss").hidden = bossHealth === 0;
+  $("boss-health").value = bossHealth;
+
+  for (let i = 0; i < count; i++) {
+    const index = HEADER + i * ROW;
+    const type = frame[index], x = frame[index + 1], y = frame[index + 2];
+    const a = frame[index + 3], b = frame[index + 4];
+    if (type === 0 && (b <= 0 || Math.floor(time * 16) % 2 === 0)) ship(x, y, a, time, .77);
+    if (type === 1) drone(x, y, a, b, time);
+    if (type === 2 || type === 3) projectile(x, y, a, type === 3);
+    if (type === 4) burst(x, y, a, b > 0);
+  }
+  if (state >= 2 && $("result").hidden) {
+    $("result-title").textContent = state === 3 ? "Orbit secured" : "Signal lost";
+    $("result-score").textContent = "Final score · " + score.toLocaleString("en-US");
+    $("result").hidden = false;
+  }
+}
+
+function animate(now) {
+  const delta = lastFrame ? (now - lastFrame) / 1000 : 0;
+  lastFrame = now;
+  if (game && fullscreen && landscape.matches && !document.hidden) {
+    const right = keys.has("ArrowRight") || keys.has("KeyD");
+    const left = keys.has("ArrowLeft") || keys.has("KeyA");
+    game.tick(delta, Number(right) - Number(left), pointer?.x ?? -1);
+    context.clearRect(0, 0, WIDTH, HEIGHT);
+    render(new Float32Array(game.memory.buffer, game.snapshot(), HEADER + ROW * CAPACITY));
+  }
+  animationFrame = requestAnimationFrame(animate);
+}
+
+function trackPointer(event) {
+  const bounds = canvas.getBoundingClientRect();
+  pointer = { id: event.pointerId, x: (event.clientX - bounds.left) / bounds.width * WIDTH };
+}
+
+canvas.addEventListener("pointerdown", (event) => {
+  if (!game || !fullscreen || !landscape.matches || pointer) return;
+  canvas.setPointerCapture(event.pointerId);
+  trackPointer(event);
+});
+canvas.addEventListener("pointermove", (event) => {
+  if (pointer?.id === event.pointerId) trackPointer(event);
+});
+for (const name of ["pointerup", "pointercancel", "lostpointercapture"]) {
+  canvas.addEventListener(name, (event) => {
+    if (pointer?.id === event.pointerId) pointer = null;
+  });
+}
+window.addEventListener("keydown", (event) => {
+  if (!game || !fullscreen || !landscape.matches || event.ctrlKey || event.metaKey || event.altKey) return;
+  if (["ArrowLeft", "ArrowRight", "KeyA", "KeyD"].includes(event.code)) {
+    event.preventDefault();
+    keys.add(event.code);
+  }
+});
+window.addEventListener("keyup", (event) => keys.delete(event.code));
+window.addEventListener("blur", () => keys.clear());
+landscape.addEventListener("change", syncView);
+$("start").addEventListener("click", requestStart);
+$("restart").addEventListener("click", () => void startFlight());
