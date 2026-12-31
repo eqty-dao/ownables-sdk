@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <section id="start-screen" class="start-screen" aria-labelledby="title">
+      <span class="orbit" aria-hidden="true"></span>
+      <h1 id="title">Orbital<br>Invaders</h1>
+      <p>Three waves. Defend the orbital line.</p>
+      <button id="start" type="button" disabled><span class="play" aria-hidden="true"></span> Start</button>
+      <p id="status" role="status" hidden></p>
+    </section>
+    <section id="flight" class="flight" aria-label="Orbital Invaders game" hidden>
+      <canvas id="field" width="1280" height="720" aria-label="Game field"></canvas>
+      <div class="hud">
+        <div><span>Score</span><strong id="score">000000</strong></div>
+        <div class="wave"><span>Wave</span><strong id="wave">01 <small>/ 03</small></strong></div>
+        <div class="hull"><span>Hull</span><strong id="hull" aria-label="3 lives">◆ ◆ ◆</strong></div>
+      </div>
+      <div id="wave-alert" class="wave-alert" hidden></div>
+      <div id="boss" class="boss" hidden><span>Carrier</span><progress id="boss-health" max="16" value="16"></progress></div>
+      <p class="controls"><span class="keyboard">← → Move</span><span class="touch">Drag to move</span><span>Auto-fire</span></p>
+      <section id="result" class="result" hidden>
+        <h2 id="result-title"></h2>
+        <p id="result-score"></p>
+        <button id="restart" type="button">Play again</button>
+      </section>
+    </section>
+    <section id="rotate" class="result" hidden>
+      <h2>Rotate to play</h2>
+      <p>Orbital Invaders requires landscape.</p>
+    </section>
+  </main>
+</body>
+</html>
