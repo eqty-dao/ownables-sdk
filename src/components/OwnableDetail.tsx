@@ -1,4 +1,4 @@
-import { RefObject } from "react";
+import { RefObject, useEffect, useRef } from "react";
 import { Box, Button, IconButton, Link } from "@/components/ui";
 import {
   ArrowLeft,
@@ -6,6 +6,7 @@ import {
   ExternalLink,
   ExternalLink as OpenInNew,
   Info,
+  Minimize,
   Zap,
 } from "lucide-react";
 import { EventChain } from "eqty-core";
@@ -102,6 +103,64 @@ export default function OwnableDetail(props: OwnableDetailProps) {
   const showAddFilesAction =
     !archived && !isTransferred && pkg.hasAttachments && !isClosed;
   const isBlockStack = pkg.name === "ownable-block-stack";
+  const widgetContainerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const container = widgetContainerRef.current;
+    const iframe = iframeRef.current;
+    const frame = iframe?.contentWindow;
+    if (!container || !iframe || !frame) return;
+
+    let fullscreen = false;
+    let entering = false;
+    const sendState = (active: boolean, error?: string) => {
+      if (!iframe.isConnected) return;
+      frame.postMessage({
+        type: "fullscreen_state",
+        ownable_id: chain.id,
+        fullscreen: active,
+        ...(error ? { error } : {}),
+      }, "*");
+    };
+    const handleFullscreenChange = () => {
+      const active = document.fullscreenElement === container;
+      if (active === fullscreen) return;
+      fullscreen = active;
+      sendState(active);
+    };
+    const handleRequest = async (event: MessageEvent) => {
+      if (event.source !== frame || event.data?.type !== "fullscreen_request" ||
+          event.data.ownable_id !== chain.id || entering) return;
+
+      if (document.fullscreenElement === container) {
+        sendState(true);
+        return;
+      }
+      if (!document.fullscreenEnabled || document.fullscreenElement) {
+        sendState(false, "FULLSCREEN_UNAVAILABLE");
+        return;
+      }
+      if (document.activeElement !== iframe) {
+        sendState(false, "FULLSCREEN_DENIED");
+        return;
+      }
+      entering = true;
+      try {
+        await container.requestFullscreen();
+      } catch {
+        sendState(false, "FULLSCREEN_DENIED");
+      } finally {
+        entering = false;
+      }
+    };
+
+    window.addEventListener("message", handleRequest);
+    document.addEventListener("fullscreenchange", handleFullscreenChange);
+    return () => {
+      window.removeEventListener("message", handleRequest);
+      document.removeEventListener("fullscreenchange", handleFullscreenChange);
+    };
+  }, [chain.id, iframeRef, pkg.hasWidgetState]);
 
   return (
     <Box className="mx-auto lg:max-w-2xl lg:px-8 lg:pt-5">
@@ -152,7 +211,11 @@ export default function OwnableDetail(props: OwnableDetailProps) {
 
         {pkg.hasWidgetState ? (
           <Box
-            className="relative mx-4 overflow-hidden rounded-2xl lg:mx-auto lg:mb-6 lg:max-w-125"
+            ref={widgetContainerRef}
+            className={cn(
+              "relative mx-4 overflow-hidden rounded-2xl lg:mx-auto lg:mb-6 lg:max-w-125",
+              "[&:fullscreen]:m-0 [&:fullscreen]:max-w-none [&:fullscreen]:rounded-none [&:fullscreen>button]:flex"
+            )}
             style={{
               aspectRatio: isBlockStack ? "4 / 3" : "3 / 4",
               ...(ownableBackgroundColor
@@ -171,6 +234,17 @@ export default function OwnableDetail(props: OwnableDetailProps) {
             {isTransferred && !isConsumed ? (
               <OverlayBanner icon={<ArrowRightLeft />} title="Transferred" />
             ) : null}
+            <IconButton
+              aria-label="Exit fullscreen"
+              className="absolute right-3 top-3 z-10 hidden bg-surface shadow"
+              onClick={() => {
+                if (document.fullscreenElement === widgetContainerRef.current) {
+                  void document.exitFullscreen().catch(console.warn);
+                }
+              }}
+            >
+              <Minimize className="h-5 w-5" />
+            </IconButton>
           </Box>
         ) : null}
 

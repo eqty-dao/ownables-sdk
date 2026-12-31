@@ -1,0 +1,65 @@
+:root {
+  color-scheme: dark;
+  color: #fbebd9;
+  background: #100d18;
+  font: 16px system-ui, sans-serif;
+  --glow: #ff9a66;
+  --mono: "SF Mono", Consolas, monospace;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; overflow: hidden; }
+main { position: relative; display: grid; place-items: center; height: 100dvh; }
+h1, h2, p { margin: 0; }
+h1, h2 { font-family: Impact, "Arial Narrow", sans-serif; font-weight: 900; line-height: .96; text-transform: uppercase; }
+button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 44px; padding: 0 20px; border-radius: 4px; border: 1px solid #ffc29a;
+  background: var(--glow); color: #241522; font: 800 13px var(--mono);
+  text-transform: uppercase; letter-spacing: .08em; cursor: pointer;
+}
+button:hover { background: #ffc09a; }
+button:focus-visible { outline: 2px solid #fff3df; outline-offset: 5px; }
+button:disabled { opacity: .63; cursor: wait; }
+.start-screen {
+  isolation: isolate; overflow: hidden; position: relative; width: 100%; height: 100%;
+  display: grid; place-content: center; justify-items: center; text-align: center;
+  background: radial-gradient(ellipse at 50% 85%, #f982421c 0, transparent 53%), #100d18;
+}
+.start-screen::before {
+  content: ""; position: absolute; z-index: -1; top: 79%; left: -45%; width: 190%; aspect-ratio: 1.5;
+  border-radius: 50%; border-top: 2px solid #ffa76f;
+  box-shadow: 0 -12px 70px #db5a3f4d, inset 0 31px 70px #a8432c77;
+  background: radial-gradient(ellipse at top, #3f242a, #190d19 53%);
+}
+.orbit { display: block; position: relative; width: 32px; height: 32px; border: 1px solid var(--glow); border-radius: 50%; margin-bottom: 20px; }
+.orbit::after { content: ""; position: absolute; width: 7px; height: 7px; border-radius: 50%; right: 2px; top: 0; background: var(--glow); box-shadow: 0 0 14px var(--glow); }
+h1 { font-size: clamp(35px, 13vw, 100px); letter-spacing: .015em; }
+.start-screen p, .result p { color: #dfc5c0; font-size: clamp(12px, 3.2vw, 16px); margin: 16px 0 24px; }
+.start-screen #status { position: absolute; bottom: 3%; inset-inline: 5%; margin: 0; font-size: 13px; }
+.play { width: 10px; height: 11px; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.flight {
+  position: relative; isolation: isolate; overflow: hidden; container-type: inline-size;
+  height: min(100dvh, calc(100vw * 9 / 16)); aspect-ratio: 16 / 9;
+  background: #150f20 var(--backdrop, none) center / cover no-repeat;
+}
+.flight::before { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(#0b0913c9, #0e0a163a 45%, #110b17a9); }
+canvas { position: absolute; width: 100%; height: 100%; inset: 0; touch-action: none; }
+.hud { position: absolute; inset: 4% max(5%, 60px) auto 4%; display: grid; grid-template-columns: repeat(3, 1fr); font-family: var(--mono); pointer-events: none; }
+.hud span { display: block; color: #cfb8bf; font-size: clamp(8px, 1cqw, 15px); text-transform: uppercase; letter-spacing: .15em; margin-bottom: .35cqw; }
+.hud strong { font-size: clamp(14px, 2.45cqw, 34px); font-variant-numeric: tabular-nums; }
+.hud small { color: #c7a69d; font-size: .55em; }
+.wave { text-align: center; }
+.hull { text-align: right; }
+#hull { color: var(--glow); }
+.wave-alert { position: absolute; top: 52%; width: 100%; text-align: center; pointer-events: none; font: 900 4cqw Impact, sans-serif; letter-spacing: .11em; text-transform: uppercase; text-shadow: 0 0 28px var(--glow); }
+.boss { position: absolute; top: 13%; left: 39%; width: 22%; text-align: center; text-transform: uppercase; font: 600 1cqw var(--mono); letter-spacing: .16em; pointer-events: none; }
+progress { display: block; width: 100%; height: .45cqw; margin-top: .55cqw; border: 0; accent-color: var(--glow); }
+.controls { position: absolute; inset: auto 4% 2.2%; display: flex; justify-content: space-between; font: 600 clamp(8px, .92cqw, 14px) var(--mono); text-transform: uppercase; letter-spacing: .12em; color: #f0cbb7; pointer-events: none; }
+.touch { display: none; }
+@media (pointer: coarse) {
+  .keyboard { display: none; }
+  .touch { display: inline; }
+}
+.result { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; text-align: center; background: #100d18cc; backdrop-filter: blur(7px); }
+.result h2 { font-size: clamp(26px, 6vw, 76px); }

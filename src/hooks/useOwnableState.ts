@@ -398,6 +398,7 @@ export function useOwnableState(
   const windowMessageHandler = useCallback(
     async (event: MessageEvent) => {
       if (!isObject(event.data) || !("ownable_id" in event.data) || event.data.ownable_id !== chain.id) return;
+      if (event.data.type === "fullscreen_request") return;
       const frame = iframeRef.current?.contentWindow;
       if (!frame || frame !== event.source) throw new Error("Not allowed to execute msg on other Ownable");
       if (event.data.type === "contract_call") {
