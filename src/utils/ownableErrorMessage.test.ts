@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import ownableErrorMessage, { isWalletRejection } from "./ownableErrorMessage";
+import { InsufficientFundsError } from "viem";
+import ownableErrorMessage, {
+  INSUFFICIENT_FUNDS_MESSAGE,
+  isWalletRejection,
+} from "./ownableErrorMessage";
 
 describe("isWalletRejection", () => {
   it("recognizes direct and multi-level EIP-1193 rejection codes", () => {
@@ -24,6 +28,20 @@ describe("isWalletRejection", () => {
 });
 
 describe("ownableErrorMessage", () => {
+  it("shows an actionable message for direct and wrapped insufficient funds errors", () => {
+    const cause = new InsufficientFundsError({});
+    expect(ownableErrorMessage(cause)).toBe(INSUFFICIENT_FUNDS_MESSAGE);
+    expect(
+      ownableErrorMessage(new Error("Transaction failed", { cause: new Error("RPC failed", { cause }) }))
+    ).toBe(INSUFFICIENT_FUNDS_MESSAGE);
+  });
+
+  it("preserves unrelated errors, including errors with cyclic causes", () => {
+    const error = new Error("Insufficient token balance");
+    error.cause = error;
+    expect(ownableErrorMessage(error)).toBe("Insufficient token balance");
+  });
+
   const customError = 'Custom Error val: "Attempt to drink more than is available"';
   const abiError = new Error(`Ownable ABI call failed: UNKNOWN ${customError}`);
 

@@ -1,6 +1,23 @@
-// Re-throw error if not an error from an Ownable smart contract.
+import { InsufficientFundsError } from "viem";
 
 export const WALLET_REJECTION_MESSAGE = "Wallet request cancelled";
+export const INSUFFICIENT_FUNDS_MESSAGE =
+  "Not enough ETH to complete this transaction. Add ETH on the selected network to cover gas and fees.";
+
+function hasInsufficientFundsCause(error: Error): boolean {
+  const seen = new Set<unknown>();
+  let current: unknown = error;
+
+  while (current instanceof Error && !seen.has(current)) {
+    seen.add(current);
+    if (current instanceof InsufficientFundsError || current.name === "InsufficientFundsError") {
+      return true;
+    }
+    current = current.cause;
+  }
+
+  return false;
+}
 
 export function isWalletRejection(error: unknown): boolean {
   const seen = new Set<unknown>();
@@ -36,6 +53,8 @@ export default function ownableErrorMessage(error: any): string {
   const viemShortMessage = (error as any).shortMessage;
 
   console.error(error);
+
+  if (hasInsufficientFundsCause(error)) return INSUFFICIENT_FUNDS_MESSAGE;
 
   const contractMessage =
     /^Ownable \w+ failed$/.test(message) && error.cause instanceof Error
