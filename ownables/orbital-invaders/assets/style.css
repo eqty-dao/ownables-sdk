@@ -9,7 +9,7 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body { margin: 0; overflow: hidden; }
-main { position: relative; display: grid; place-items: center; height: 100dvh; }
+main { position: relative; display: grid; grid-template-rows: minmax(0, 1fr); place-items: center; height: 100dvh; }
 h1, h2, p { margin: 0; }
 h1, h2 { font-family: Impact, "Arial Narrow", sans-serif; font-weight: 900; line-height: .96; text-transform: uppercase; }
 button {
@@ -23,7 +23,8 @@ button:focus-visible { outline: 2px solid #fff3df; outline-offset: 5px; }
 button:disabled { opacity: .63; cursor: wait; }
 .start-screen {
   isolation: isolate; overflow: hidden; position: relative; width: 100%; height: 100%;
-  display: grid; place-content: center; justify-items: center; text-align: center;
+  display: grid; align-content: safe center; justify-content: center; justify-items: center;
+  text-align: center; padding: 14px;
   background: radial-gradient(ellipse at 50% 85%, #f982421c 0, transparent 53%), #100d18;
 }
 .start-screen::before {
@@ -36,15 +37,58 @@ button:disabled { opacity: .63; cursor: wait; }
 .orbit::after { content: ""; position: absolute; width: 7px; height: 7px; border-radius: 50%; right: 2px; top: 0; background: var(--glow); box-shadow: 0 0 14px var(--glow); }
 h1 { font-size: clamp(35px, 13vw, 100px); letter-spacing: .015em; }
 .start-screen p, .result p { color: #dfc5c0; font-size: clamp(12px, 3.2vw, 16px); margin: 16px 0 24px; }
-#ship-selector {
-  display: flex; align-items: center; gap: .5rem; margin-bottom: .85rem;
-  color: #ffebcb; font-size: .9rem;
+.ship-summary, .ship-choice, #ship-back {
+  background: #1d1727; border-color: #67505d; color: #fbebd9;
 }
-#ship {
-  border: 1px solid #efae8b; border-radius: .35rem; padding: .3rem .5rem;
-  color: #ffebcb; background: #171326; font: inherit;
+.ship-summary:hover, .ship-choice:hover, #ship-back:hover {
+  background: #302333; border-color: var(--glow);
 }
-.start-screen #status { position: absolute; bottom: 3%; inset-inline: 5%; margin: 0; font-size: 13px; }
+.ship-summary {
+  margin-top: 12px; padding: 6px 12px 6px 8px; text-align: left;
+  text-transform: none; letter-spacing: normal;
+}
+.ship-summary img, .ship-choice img { object-fit: contain; }
+.ship-summary strong, .ship-summary small { display: block; }
+.ship-summary small { color: #efb292; margin-top: 3px; }
+.ship-chevron {
+  width: 7px; height: 7px; margin-inline: 5px;
+  border-top: 2px solid currentColor; border-right: 2px solid currentColor;
+  transform: rotate(45deg);
+}
+.ship-picker {
+  width: 100%; height: 100%; min-height: 0;
+  display: grid; grid-template-rows: auto minmax(0, 1fr);
+  background: #100d18;
+}
+.ship-picker header {
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 8px; padding: 12px;
+  border-bottom: 1px solid #67505d;
+}
+.ship-picker h2 { font-size: clamp(20px, 7vw, 36px); }
+#ship-back { min-height: 36px; padding-inline: 10px; }
+.ship-list {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 110px), 1fr));
+  align-content: start; gap: 10px; padding: 12px;
+  overflow-y: auto; overscroll-behavior: contain;
+}
+.ship-choice {
+  display: grid; justify-items: center; gap: 5px; padding: 10px 6px;
+  text-transform: none; letter-spacing: normal; overflow-wrap: anywhere;
+}
+.ship-choice[aria-pressed="true"] { border-color: var(--glow); background: #322330; }
+@media (max-height: 420px) {
+  .start-screen h1 { font-size: clamp(32px, 11vw, 54px); }
+  .start-screen .orbit { display: none; }
+  .start-screen p { margin: 8px 0 12px; }
+}
+@media (max-height: 270px) {
+  .start-screen { padding: 8px; }
+  .start-screen h1 { font-size: 30px; }
+  .ship-summary { margin-top: 6px; }
+  .ship-summary img { width: 44px; height: 33px; }
+}
+.start-screen #status { margin: 8px 0 0; font-size: 13px; }
 .play { width: 10px; height: 11px; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }
 .flight {
   position: relative; isolation: isolate; overflow: hidden; container-type: inline-size;

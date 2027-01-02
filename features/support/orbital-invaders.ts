@@ -60,17 +60,39 @@ Then("the fullscreen game scores without firing input", async function () {
   expect(paths.sort()).toEqual(["orbit.webp", "widget.wasm"]);
 });
 
-function shipSelector(page: Page) {
-  return page.frameLocator('main iframe[aria-label="Ownable widget"]').getByLabel("Ship", { exact: true });
+function shipWidget(page: Page) {
+  return page.frameLocator('main iframe[aria-label="Ownable widget"]');
 }
 
 Then("Orbital Invaders offers only the base ship", async function () {
-  const widget = this.page.frameLocator('main iframe[aria-label="Ownable widget"]');
-  await expect(widget.locator("#ship option")).toHaveText(["Base ship"]);
+  const widget = shipWidget(this.page);
+  const changeShip = widget.getByRole("button", { name: "Base ship Change ship" });
+  await expect(changeShip).toBeVisible();
+  await expect.poll(() => changeShip.locator("img").evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+  await changeShip.click();
+  await expect(widget.getByRole("heading", { name: "Choose a ship" })).toBeVisible();
+  await expect(startButton(this.page)).toBeHidden();
+  await expect(widget.locator(".ship-choice")).toHaveText(["Base ship"]);
+  await widget.getByRole("button", { name: "Back" }).click();
+  await expect(changeShip).toBeFocused();
 });
 
 Then("Orbital Invaders offers the base ship and Solar Lance", async function () {
-  await expect(shipSelector(this.page).locator("option")).toHaveText(["Base ship", "Solar Lance"]);
+  const widget = shipWidget(this.page);
+  await widget.getByRole("button", { name: "Base ship Change ship" }).click();
+  await expect(widget.locator(".ship-choice")).toHaveText(["Base ship", "Solar Lance"]);
+  await expect(widget.getByRole("button", { name: "Base ship", exact: true })).toHaveAttribute("aria-pressed", "true");
+  for (const image of await widget.locator(".ship-choice img").all()) {
+    await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+  }
+  expect(await widget.locator("#ship-list").evaluate((list: HTMLElement) => {
+    const cards = Array.from({ length: 32 }, () => list.firstElementChild!.cloneNode(true));
+    list.append(...cards);
+    list.scrollTop = list.scrollHeight;
+    const scrolled = list.scrollTop > 0;
+    for (const card of cards) list.removeChild(card);
+    return scrolled;
+  })).toBe(true);
 });
 
 When("I select Solar Lance and start Orbital Invaders", async function () {
@@ -85,7 +107,9 @@ When("I select Solar Lance and start Orbital Invaders", async function () {
       Reflect.apply(original, this, [image, ...args]);
     };
   });
-  await shipSelector(this.page).selectOption({ label: "Solar Lance" });
+  await iframe.getByRole("button", { name: "Solar Lance", exact: true }).click();
+  await expect(iframe.getByRole("button", { name: "Solar Lance Change ship" })).toBeFocused();
+  await expect(iframe.getByRole("heading", { name: "Choose a ship" })).toBeHidden();
   await startButton(this.page).click();
 });
 
