@@ -1,5 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { TypedPackage, TypedPackageStub } from "@/interfaces/TypedPackage";
+import { PACKAGE_EXAMPLE_CATALOG } from "@/config/examples";
+import { resolveCurrentExample } from "@/services/ExamplePackage.service";
 import { useService } from "./useService"
 
 export const usePackageManager = () => {
@@ -81,13 +83,15 @@ export const usePackageManager = () => {
     }
   };
 
-  const downloadExample = async (name: string) => {
+  const downloadExample = async (name: string, isUsable?: (pkg: TypedPackage) => Promise<boolean>) => {
     if (!packageService) throw new Error("Package service not ready");
 
     setIsLoading(true);
     setError(null);
     try {
-      const result = await packageService.downloadExample(name);
+      const result = PACKAGE_EXAMPLE_CATALOG && isUsable
+        ? await resolveCurrentExample(packageService, PACKAGE_EXAMPLE_CATALOG, name, isUsable)
+        : await packageService.downloadExample(name);
       updatePackages();
       return result;
     } catch (err) {

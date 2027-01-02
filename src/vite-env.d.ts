@@ -6,6 +6,7 @@ interface ImportMetaEnv {
   readonly VITE_E2E_ADDRESS_INDEX?: string;
   readonly VITE_E2E_RPC_URL?: string;
   readonly VITE_OWNABLE_EXAMPLES_URL?: string;
+  readonly VITE_OWNABLE_EXAMPLE_CATALOG?: string;
   readonly VITE_RELAY?: string;
   readonly VITE_LOCAL?: string;
   readonly VITE_HUB?: string;

@@ -19,6 +19,7 @@ jobs:
       LETSRUNIT_BASE_URL: http://localhost:3000
       VITE_E2E: "1"
       VITE_OWNABLE_EXAMPLES_URL: /ownables
+      VITE_OWNABLE_EXAMPLE_CATALOG: "1"
     steps:
       - uses: actions/checkout@v4
       - name: Enable Corepack
@@ -41,6 +42,7 @@ jobs:
         run: |
           mkdir -p public/ownables
           cp ownables-artifacts/*.zip public/ownables
+          yarn ownables:catalog
       - name: Build app
         run: yarn build
       - name: Verify wallet runtime, NFT flows and Hub lifecycle
