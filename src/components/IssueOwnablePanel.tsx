@@ -5,7 +5,7 @@ import { Box, Button, IconButton, Skeleton } from "@/components/ui";
 import { ArrowLeft, ChevronRight, createLucideIcon, FileArchive, FolderUp, Package } from "lucide-react";
 import { useService } from "@/hooks/useService";
 import { usePackageManager } from "@/hooks/usePackageManager";
-import { PACKAGE_EXAMPLES } from "@/config/examples";
+import { PACKAGE_EXAMPLE_CATALOG, PACKAGE_EXAMPLES } from "@/config/examples";
 import { enqueueSnackbar } from "notistack";
 import selectFile from "@/utils/selectFile";
 import { cva } from "class-variance-authority";
@@ -164,6 +164,14 @@ export default function IssueOwnablePanel(props: IssueOwnablePanelProps) {
 
   const selectPackage = async (pkg: TypedPackage | TypedPackageStub) => {
     if (!hasPackageService) return;
+    if (PACKAGE_EXAMPLE_CATALOG && examplePackageNames.has(pkg.name)) {
+      try {
+        await select(await downloadExample(pkg.name, hasValidWasmHeader));
+      } catch (error) {
+        onError("Failed to load the current example", error instanceof Error ? error.message : String(error));
+      }
+      return;
+    }
     if ("stub" in pkg) {
       try {
         const downloadedPkg = await downloadExample(pkg.name);

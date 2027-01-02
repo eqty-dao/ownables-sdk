@@ -71,6 +71,7 @@
     "ownables:nft:build": "node bin/ownables-nft.mjs build",
     "ownables:nft:test": "node bin/ownables-nft.mjs test",
     "ownables:nft:deploy": "node bin/ownables-nft.mjs deploy",
+    "ownables:catalog": "node bin/example-package-catalog.mjs",
     "ownables:cid": "node bin/package-cid.mjs",
     "typecheck": "tsc --noEmit",
     "ownables:copy": "node bin/ownables-copy.mjs",

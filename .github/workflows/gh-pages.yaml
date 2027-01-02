@@ -37,9 +37,11 @@ jobs:
         run: |
           mkdir public/ownables
           cp ownables-artifacts/*.zip public/ownables
+          yarn ownables:catalog
       - name: Build
         env:
           VITE_OWNABLE_EXAMPLES_URL: /ownables
+          VITE_OWNABLE_EXAMPLE_CATALOG: "1"
           VITE_WALLETCONNECT_PROJECT_ID: ${{ vars.WALLETCONNECT_PROJECT_ID }}
           VITE_BASE_SEPOLIA_RPC_URL: https://sepolia.base.org
           VITE_BASE_SEPOLIA_ANCHOR_ADDRESS: "0xe518BB784B8cB17e6F16e445A9275A16d61700b5"
