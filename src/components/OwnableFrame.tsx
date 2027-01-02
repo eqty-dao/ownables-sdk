@@ -51,6 +51,7 @@ export interface OwnableFrameProps {
 
 function OwnableFrameInner(props: OwnableFrameProps) {
   const packages = useService('packages');
+  const ownables = useService('ownables');
 
   // Freeze initial values so later prop changes are ignored
   const init = useRef({
@@ -65,7 +66,8 @@ function OwnableFrameInner(props: OwnableFrameProps) {
     const { packageCid } = init.current;
     const readAsset = async (event: MessageEvent) => {
       const port = event.ports[0];
-      if (event.source !== iframe.contentWindow || event.data?.type !== 'read_asset' || !port) return;
+      if (event.source !== iframe.contentWindow || !port ||
+          !['read_asset', 'read_consumed_file'].includes(event.data?.type)) return;
       const path = event.data.path;
       try {
         if (typeof path !== 'string' || path.length > 512 ||
@@ -73,7 +75,19 @@ function OwnableFrameInner(props: OwnableFrameProps) {
           port.postMessage(null);
           return;
         }
-        const data = await packages.getAsset(packageCid, path, (reader, blob) => reader.readAsArrayBuffer(blob));
+        let data;
+        if (event.data.type === 'read_consumed_file') {
+          const { source, kind } = event.data;
+          if (!ownables || typeof source !== 'string' || source.length > 256 ||
+              (kind !== 'assets' && kind !== 'attachments')) {
+            port.postMessage(null);
+            return;
+          }
+          const bytes = await ownables.readConsumedFile(props.id, source, kind, path);
+          data = bytes && Uint8Array.from(bytes).buffer;
+        } else {
+          data = await packages.getAsset(packageCid, path, (reader, blob) => reader.readAsArrayBuffer(blob));
+        }
         if (data instanceof ArrayBuffer) port.postMessage(data, [data]);
         else port.postMessage(null);
       } catch {
@@ -93,7 +107,7 @@ function OwnableFrameInner(props: OwnableFrameProps) {
     };
     // empty deps, intentional one-time init
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [packages]);
+  }, [packages, ownables]);
 
   return (
     <iframe

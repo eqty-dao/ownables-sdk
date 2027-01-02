@@ -102,7 +102,11 @@ export default function OwnableDetail(props: OwnableDetailProps) {
   );
   const showAddFilesAction =
     !archived && !isTransferred && pkg.hasAttachments && !isClosed;
-  const isBlockStack = pkg.name === "ownable-block-stack";
+  const widgetAspectRatio = {
+    "ownable-block-stack": "4 / 3",
+    "ownable-solar-lance": "1 / 1",
+    "ownable-violet-manta": "1 / 1",
+  }[pkg.name] ?? "3 / 4";
   const widgetContainerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -217,7 +221,7 @@ export default function OwnableDetail(props: OwnableDetailProps) {
               "[&:fullscreen]:m-0 [&:fullscreen]:max-w-none [&:fullscreen]:rounded-none [&:fullscreen>button]:flex"
             )}
             style={{
-              aspectRatio: isBlockStack ? "4 / 3" : "3 / 4",
+              aspectRatio: widgetAspectRatio,
               ...(ownableBackgroundColor
                 ? { backgroundColor: ownableBackgroundColor }
                 : {}),

@@ -13,6 +13,79 @@ const palettes = [
   ["#ffb4a1", "#df6587", "#672843", "#371b42"],
   ["#f1bcfd", "#a784e6", "#591f75", "#2c1a50"],
 ];
+const shipPlugins = new Map();
+const shipChoices = new Map();
+let selectedShip = "";
+let pickingShip = false;
+
+function addShipChoice(id, name, src) {
+  const button = document.createElement("button");
+  const image = new Image(88, 62);
+  const label = document.createElement("span");
+  button.type = "button";
+  button.className = "ship-choice";
+  button.setAttribute("aria-pressed", String(selectedShip === id));
+  image.src = src;
+  image.alt = "";
+  label.textContent = name;
+  button.append(image, label);
+  button.addEventListener("click", () => {
+    shipChoices.get(selectedShip).setAttribute("aria-pressed", "false");
+    selectedShip = id;
+    button.setAttribute("aria-pressed", "true");
+    $("ship-name").textContent = name;
+    $("ship-preview").src = src;
+    showShipPicker(false);
+  });
+  shipChoices.set(id, button);
+  $("ship-list").append(button);
+}
+
+function showShipPicker(open) {
+  pickingShip = open;
+  syncView();
+  (open ? shipChoices.get(selectedShip) : $("change-ship")).focus();
+}
+
+async function installShips(ships) {
+  for (const { source, manifest } of ships) {
+    if (shipPlugins.has(source)) continue;
+    const pending = loadShip(source, manifest);
+    shipPlugins.set(source, pending);
+    try {
+      const plugin = await pending;
+      shipPlugins.set(source, plugin);
+      addShipChoice(source, plugin.name, plugin.image.src);
+    } catch (error) {
+      shipPlugins.delete(source);
+      console.warn("Unable to load ship plugin", error);
+    }
+  }
+}
+
+async function loadShip(source, manifest) {
+  const definition = await assets.readConsumed(source, "assets", manifest);
+  const { name, sprite } = JSON.parse(new TextDecoder().decode(definition));
+  if (typeof name !== "string" || !name.trim() || name.length > 64 ||
+      typeof sprite !== "string" || !/\.(svg|png|webp)$/i.test(sprite)) {
+    throw new Error("Invalid ship definition");
+  }
+  const bytes = await assets.readConsumed(source, "assets", sprite);
+  const extension = sprite.split(".").pop().toLowerCase();
+  const url = URL.createObjectURL(new Blob([bytes], {
+    type: extension === "svg" ? "image/svg+xml" : `image/${extension}`,
+  }));
+  try {
+    const image = new Image();
+    image.src = url;
+    await image.decode();
+    return { name, image };
+  } catch (error) {
+    URL.revokeObjectURL(url);
+    throw error;
+  }
+}
+
 let ownableId;
 let game;
 let loadedGame;
@@ -22,7 +95,7 @@ let animationFrame = 0;
 let lastFrame = 0;
 let pointer = null;
 
-function fillShape(points, fill, outline, weight = 1) {
+function fillShape(context, points, fill, outline, weight = 1) {
   context.beginPath();
   points.forEach(([x, y], i) => i ? context.lineTo(x, y) : context.moveTo(x, y));
   context.closePath();
@@ -49,24 +122,34 @@ function ship(x, y, tilt, time, scale = 1) {
   const flameLength = 47 + Math.sin(time * 48) * 5 + Math.cos(time * 21) * 3;
   context.shadowColor = "#32edff";
   context.shadowBlur = 19;
-  fillShape([[-9, 15], [9, 15], [5, 37], [0, flameLength], [-5, 37]], plume);
+  fillShape(context, [[-9, 15], [9, 15], [5, 37], [0, flameLength], [-5, 37]], plume);
   context.shadowBlur = 0;
 
+  const pluginImage = shipPlugins.get(selectedShip)?.image;
+  if (pluginImage) {
+    context.drawImage(pluginImage, -44, -33, 88, 59);
+    context.restore();
+    return;
+  }
+  drawBaseHull(context);
+  context.restore();
+}
+
+function drawBaseHull(context) {
   const metal = context.createLinearGradient(0, -32, 0, 22);
   metal.addColorStop(0, "#f9f8eb");
   metal.addColorStop(.43, "#a4ced1");
   metal.addColorStop(1, "#355472");
-  fillShape([[0, -32], [10, -14], [18, 2], [30, -3], [40, 15], [35, 18], [20, 10],
+  fillShape(context, [[0, -32], [10, -14], [18, 2], [30, -3], [40, 15], [35, 18], [20, 10],
     [12, 21], [6, 18], [-6, 18], [-12, 21], [-20, 10], [-35, 18], [-40, 15], [-30, -3], [-18, 2], [-10, -14]],
   metal, "#a3f4ea", .85);
-  fillShape([[-4, -26], [-6, 6], [-17, 7], [-8, -8]], "#f0e2d7");
-  fillShape([[4, -25], [19, 3], [12, 15], [5, 9]], "#546c8a");
-  fillShape([[0, -18], [6, -6], [4, 5], [-4, 5], [-6, -6]], "#071c36", "#4fead9", 1.15);
-  fillShape([[0, -15], [2, -8], [-1, -3], [-2, -7]], "#9df2f0");
-  fillShape([[-33, 12], [-26, 6], [-20, 5], [-24, 9]], "#ff9c6e");
-  fillShape([[33, 12], [26, 6], [20, 5], [24, 9]], "#ff9c6e");
-  fillShape([[-9, 12], [9, 12], [6, 18], [-6, 18]], "#1a314a", "#70dfe1");
-  context.restore();
+  fillShape(context, [[-4, -26], [-6, 6], [-17, 7], [-8, -8]], "#f0e2d7");
+  fillShape(context, [[4, -25], [19, 3], [12, 15], [5, 9]], "#546c8a");
+  fillShape(context, [[0, -18], [6, -6], [4, 5], [-4, 5], [-6, -6]], "#071c36", "#4fead9", 1.15);
+  fillShape(context, [[0, -15], [2, -8], [-1, -3], [-2, -7]], "#9df2f0");
+  fillShape(context, [[-33, 12], [-26, 6], [-20, 5], [-24, 9]], "#ff9c6e");
+  fillShape(context, [[33, 12], [26, 6], [20, 5], [24, 9]], "#ff9c6e");
+  fillShape(context, [[-9, 12], [9, 12], [6, 18], [-6, 18]], "#1a314a", "#70dfe1");
 }
 
 function drone(x, y, variant, seed, time) {
@@ -79,15 +162,15 @@ function drone(x, y, variant, seed, time) {
   armor.addColorStop(0, accent);
   armor.addColorStop(.49, body);
   armor.addColorStop(1, shadow);
-  fillShape([[-32, -11], [-24, -10], [-14, -3], [-9, -9], [0, -16], [9, -9], [14, -3],
+  fillShape(context, [[-32, -11], [-24, -10], [-14, -3], [-9, -9], [0, -16], [9, -9], [14, -3],
     [24, -10], [32, -11], [25, 4], [14, 11], [8, 8], [0, 16], [-8, 8], [-14, 11], [-25, 4]],
   armor, accent, 1);
-  fillShape([[-29, -9], [-19, -4], [-13, 3], [-19, 0]], light);
-  fillShape([[29, -9], [19, -4], [13, 3], [19, 0]], light);
-  fillShape([[0, -10], [7, -2], [0, 8], [-7, -2]], shadow, accent);
+  fillShape(context, [[-29, -9], [-19, -4], [-13, 3], [-19, 0]], light);
+  fillShape(context, [[29, -9], [19, -4], [13, 3], [19, 0]], light);
+  fillShape(context, [[0, -10], [7, -2], [0, 8], [-7, -2]], shadow, accent);
   context.shadowColor = accent;
   context.shadowBlur = 12;
-  fillShape([[0, -6], [4, -1], [0, 4], [-4, -1]], light);
+  fillShape(context, [[0, -6], [4, -1], [0, 4], [-4, -1]], light);
   context.restore();
 }
 
@@ -166,7 +249,8 @@ function requestStart() {
 }
 
 function syncView() {
-  $("start-screen").hidden = fullscreen;
+  $("start-screen").hidden = fullscreen || pickingShip;
+  $("ship-picker").hidden = fullscreen || !pickingShip;
   $("rotate").hidden = !fullscreen || landscape.matches;
   $("flight").hidden = !fullscreen || !landscape.matches;
   if (!fullscreen || !landscape.matches) {
@@ -203,9 +287,10 @@ async function startFlight() {
 window.addEventListener("message", (event) => {
   const message = event.data;
   if (event.source !== window.parent || typeof message?.ownable_id !== "string") return;
-  if (!ownableId && "state" in message) {
+  if ("state" in message && (!ownableId || message.ownable_id === ownableId)) {
     ownableId = message.ownable_id;
     $("start").disabled = false;
+    void installShips(message.state?.ships ?? []);
   }
   if (message.ownable_id !== ownableId || message.type !== "fullscreen_state") return;
   entering = false;
@@ -289,6 +374,7 @@ for (const name of ["pointerup", "pointercancel", "lostpointercapture"]) {
   });
 }
 window.addEventListener("keydown", (event) => {
+  if (pickingShip && event.key === "Escape") showShipPicker(false);
   if (!game || !fullscreen || !landscape.matches || event.ctrlKey || event.metaKey || event.altKey) return;
   if (["ArrowLeft", "ArrowRight", "KeyA", "KeyD"].includes(event.code)) {
     event.preventDefault();
@@ -300,3 +386,14 @@ window.addEventListener("blur", () => keys.clear());
 landscape.addEventListener("change", syncView);
 $("start").addEventListener("click", requestStart);
 $("restart").addEventListener("click", () => void startFlight());
+
+const basePreview = document.createElement("canvas");
+basePreview.width = 88;
+basePreview.height = 62;
+const previewContext = basePreview.getContext("2d");
+previewContext.translate(44, 37);
+drawBaseHull(previewContext);
+$("ship-preview").src = basePreview.toDataURL();
+addShipChoice("", "Base ship", $("ship-preview").src);
+$("change-ship").addEventListener("click", () => showShipPicker(true));
+$("ship-back").addEventListener("click", () => showShipPicker(false));

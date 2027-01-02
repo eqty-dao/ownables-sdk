@@ -11,8 +11,22 @@
       <span class="orbit" aria-hidden="true"></span>
       <h1 id="title">Orbital<br>Invaders</h1>
       <p>Three waves. Defend the orbital line.</p>
-      <button id="start" type="button" disabled><span class="play" aria-hidden="true"></span> Start</button>
+      <div class="start-actions">
+        <button id="start" type="button" disabled><span class="play" aria-hidden="true"></span> Start</button>
+        <button id="change-ship" class="ship-summary" type="button" aria-controls="ship-picker">
+          <img id="ship-preview" alt="" width="58" height="44">
+          <span><strong id="ship-name">Base ship</strong><small>Change ship</small></span>
+          <span class="ship-chevron" aria-hidden="true"></span>
+        </button>
+      </div>
       <p id="status" role="status" hidden></p>
+    </section>
+    <section id="ship-picker" class="ship-picker" aria-labelledby="ship-title" hidden>
+      <header>
+        <h2 id="ship-title">Choose a ship</h2>
+        <button id="ship-back" type="button">Back</button>
+      </header>
+      <div id="ship-list" class="ship-list"></div>
     </section>
     <section id="flight" class="flight" aria-label="Orbital Invaders game" hidden>
       <canvas id="field" width="1280" height="720" aria-label="Game field"></canvas>
