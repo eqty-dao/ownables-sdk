@@ -10,6 +10,7 @@ members = [
   "speakers",
   "block-stack",
   "orbital-invaders",
+  "solar-lance",
 ]
 resolver = "2"
 

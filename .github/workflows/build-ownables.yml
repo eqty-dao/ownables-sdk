@@ -17,6 +17,7 @@ jobs:
           - paint
           - potion
           - robot
+          - solar-lance
           - speakers
     concurrency: ci-${{ github.workflow }}-${{ github.ref }}-${{ matrix.package }}
     runs-on: ubuntu-latest

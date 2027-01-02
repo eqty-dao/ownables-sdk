@@ -40,6 +40,11 @@
     "description": "An adorable robot companion"
   },
   {
+    "title": "Solar Lance",
+    "name": "ownable-solar-lance",
+    "description": "A ship expansion for Orbital Invaders"
+  },
+  {
     "title": "Speakers",
     "name": "ownable-speakers",
     "description": "Add-on for Robot"

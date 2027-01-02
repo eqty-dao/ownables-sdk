@@ -1,0 +1,19 @@
+[package]
+name = "ownable-solar-lance"
+description = "A ship expansion for Orbital Invaders"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+cosmwasm-std = { workspace = true }
+cw-storage-plus = { workspace = true }
+ownable-std = { workspace = true }
+ownable-std-macros = { workspace = true }
+schemars = { workspace = true }
+serde = { workspace = true }
+
+[dev-dependencies]
+cosmwasm-schema = { workspace = true }
