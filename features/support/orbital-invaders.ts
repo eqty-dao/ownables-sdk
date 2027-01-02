@@ -68,6 +68,7 @@ Then("Orbital Invaders offers only the base ship", async function () {
   const widget = shipWidget(this.page);
   const changeShip = widget.getByRole("button", { name: "Base ship Change ship" });
   await expect(changeShip).toBeVisible();
+  expect((await startButton(this.page).boundingBox())!.width).toBe((await changeShip.boundingBox())!.width);
   await expect.poll(() => changeShip.locator("img").evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
   await changeShip.click();
   await expect(widget.getByRole("heading", { name: "Choose a ship" })).toBeVisible();
@@ -75,6 +76,19 @@ Then("Orbital Invaders offers only the base ship", async function () {
   await expect(widget.locator(".ship-choice")).toHaveText(["Base ship"]);
   await widget.getByRole("button", { name: "Back" }).click();
   await expect(changeShip).toBeFocused();
+});
+
+Then("Solar Lance shows a centered ship in a square widget", async function () {
+  const iframe = this.page.locator('main iframe[aria-label="Ownable widget"]');
+  const widget = iframe.contentFrame();
+  const ship = widget.getByRole("img", { name: "Solar Lance" });
+  await expect(ship).toBeVisible();
+  await expect(widget.locator("body")).toHaveText("");
+  const frame = (await iframe.boundingBox())!;
+  const image = (await ship.boundingBox())!;
+  expect(Math.abs(frame.width - frame.height)).toBeLessThan(1);
+  expect(Math.abs(image.x + image.width / 2 - (frame.x + frame.width / 2))).toBeLessThan(1);
+  expect(Math.abs(image.y + image.height / 2 - (frame.y + frame.height / 2))).toBeLessThan(1);
 });
 
 Then("Orbital Invaders offers the base ship and Solar Lance", async function () {

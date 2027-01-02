@@ -37,6 +37,7 @@ button:disabled { opacity: .63; cursor: wait; }
 .orbit::after { content: ""; position: absolute; width: 7px; height: 7px; border-radius: 50%; right: 2px; top: 0; background: var(--glow); box-shadow: 0 0 14px var(--glow); }
 h1 { font-size: clamp(35px, 13vw, 100px); letter-spacing: .015em; }
 .start-screen p, .result p { color: #dfc5c0; font-size: clamp(12px, 3.2vw, 16px); margin: 16px 0 24px; }
+.start-actions { display: grid; max-width: 100%; }
 .ship-summary, .ship-choice, #ship-back {
   background: #1d1727; border-color: #67505d; color: #fbebd9;
 }

@@ -22,7 +22,8 @@ Feature: Orbital Invaders
     And Orbital Invaders offers only the base ship
     When I click button "Issue an Ownable Create a new ownable from a package"
     And I click button "Solar Lance A ship expansion for Orbital Invaders"
-    And I click button "Use Item"
+    Then Solar Lance shows a centered ship in a square widget
+    When I click button "Use Item"
     Then the page contains text "Select which Ownable should consume this"
     When I click button "Orbital Invaders"
     Then text "Consumed" within `main span.line-through` is visible
