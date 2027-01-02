@@ -48,5 +48,10 @@
     "title": "Speakers",
     "name": "ownable-speakers",
     "description": "Add-on for Robot"
+  },
+  {
+    "title": "Violet Manta",
+    "name": "ownable-violet-manta",
+    "description": "A ship expansion for Orbital Invaders"
   }
 ]

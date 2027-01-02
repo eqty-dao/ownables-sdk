@@ -11,6 +11,7 @@ members = [
   "block-stack",
   "orbital-invaders",
   "solar-lance",
+  "violet-manta",
 ]
 resolver = "2"
 

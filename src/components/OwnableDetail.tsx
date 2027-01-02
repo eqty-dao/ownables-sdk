@@ -105,6 +105,7 @@ export default function OwnableDetail(props: OwnableDetailProps) {
   const widgetAspectRatio = {
     "ownable-block-stack": "4 / 3",
     "ownable-solar-lance": "1 / 1",
+    "ownable-violet-manta": "1 / 1",
   }[pkg.name] ?? "3 / 4";
   const widgetContainerRef = useRef<HTMLDivElement>(null);
 

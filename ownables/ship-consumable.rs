@@ -3,6 +3,7 @@ use cw_storage_plus::Item;
 use ownable_std::abi::{AbiResponse, AbiResultPayload, HostAbiError, cbor_from_slice, cbor_to_vec};
 use ownable_std::{
     IdbStateDump, InfoResponse, Metadata, OwnableInfo, load_owned_deps, ownable_host_abi_v1,
+    package_title_from_name,
 };
 use ownable_std_macros::{
     ownables_consume, ownables_instantiate_msg, ownables_query_consumed, ownables_query_info,
@@ -148,7 +149,7 @@ fn query(input: &[u8]) -> Result<Vec<u8>, HostAbiError> {
             })
         }
         QueryMsg::GetMetadata {} => to_json_binary(&Metadata {
-            name: Some("Solar Lance".into()),
+            name: Some(package_title_from_name(env!("CARGO_PKG_NAME"))),
             description: Some(env!("CARGO_PKG_DESCRIPTION").into()),
             ..Metadata::default()
         }),
