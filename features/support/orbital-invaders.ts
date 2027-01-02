@@ -1,7 +1,7 @@
 import { Given, Then, When } from "@letsrunit/bdd";
 import { expect, type Page } from "@playwright/test";
 
-type AssetReadLog = Window & { widgetAssetReads: string[] };
+type AssetReadLog = Window & { widgetAssetReads: string[]; consumedAssetReads: string[] };
 
 function startButton(page: Page) {
   return page.frameLocator('main iframe[aria-label="Ownable widget"]')
@@ -12,8 +12,10 @@ Given("I record widget asset reads", async function () {
   await this.page.addInitScript(() => {
     const observed = window as AssetReadLog;
     observed.widgetAssetReads = [];
+    observed.consumedAssetReads = [];
     window.addEventListener("message", (event) => {
       if (event.data?.type === "read_asset") observed.widgetAssetReads.push(event.data.path);
+      if (event.data?.type === "read_consumed_file") observed.consumedAssetReads.push(event.data.path);
     });
   });
 });
@@ -56,4 +58,40 @@ Then("the fullscreen game scores without firing input", async function () {
   await expect(iframe.contentFrame().locator("#score")).not.toHaveText("000000", { timeout: 9000 });
   const paths = await this.page.evaluate(() => (window as AssetReadLog).widgetAssetReads);
   expect(paths.sort()).toEqual(["orbit.webp", "widget.wasm"]);
+});
+
+function shipSelector(page: Page) {
+  return page.frameLocator('main iframe[aria-label="Ownable widget"]').getByLabel("Ship", { exact: true });
+}
+
+Then("Orbital Invaders offers only the base ship", async function () {
+  const widget = this.page.frameLocator('main iframe[aria-label="Ownable widget"]');
+  await expect(widget.locator("#ship option")).toHaveText(["Base ship"]);
+});
+
+Then("Orbital Invaders offers the base ship and Solar Lance", async function () {
+  await expect(shipSelector(this.page).locator("option")).toHaveText(["Base ship", "Solar Lance"]);
+});
+
+When("I select Solar Lance and start Orbital Invaders", async function () {
+  const iframe = this.page.frameLocator('main iframe[aria-label="Ownable widget"]');
+  await iframe.locator("canvas").evaluate((canvas: HTMLCanvasElement) => {
+    const context = canvas.getContext("2d")!;
+    const original = context.drawImage;
+    context.drawImage = function (image, ...args: number[]) {
+      if (image instanceof HTMLImageElement && image.src.startsWith("blob:")) {
+        canvas.dataset.pluginSpriteDrawn = "true";
+      }
+      Reflect.apply(original, this, [image, ...args]);
+    };
+  });
+  await shipSelector(this.page).selectOption({ label: "Solar Lance" });
+  await startButton(this.page).click();
+});
+
+Then("Orbital Invaders draws the selected ship plugin", async function () {
+  const iframe = this.page.frameLocator('main iframe[aria-label="Ownable widget"]');
+  await expect(iframe.locator("canvas")).toHaveAttribute("data-plugin-sprite-drawn", "true");
+  const files = await this.page.evaluate(() => (window as AssetReadLog).consumedAssetReads);
+  expect(files).toEqual(["ship.json", "ship.svg"]);
 });

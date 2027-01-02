@@ -13,6 +13,48 @@ const palettes = [
   ["#ffb4a1", "#df6587", "#672843", "#371b42"],
   ["#f1bcfd", "#a784e6", "#591f75", "#2c1a50"],
 ];
+const shipPlugins = new Map();
+const shipSelect = $("ship");
+
+async function installShips(ships) {
+  for (const { source, manifest } of ships) {
+    if (shipPlugins.has(source)) continue;
+    const pending = loadShip(source, manifest);
+    shipPlugins.set(source, pending);
+    try {
+      const plugin = await pending;
+      shipPlugins.set(source, plugin);
+      shipSelect.add(new Option(plugin.name, source));
+      $("ship-selector").hidden = false;
+    } catch (error) {
+      shipPlugins.delete(source);
+      console.warn("Unable to load ship plugin", error);
+    }
+  }
+}
+
+async function loadShip(source, manifest) {
+  const definition = await assets.readConsumed(source, "assets", manifest);
+  const { name, sprite } = JSON.parse(new TextDecoder().decode(definition));
+  if (typeof name !== "string" || !name.trim() || name.length > 64 ||
+      typeof sprite !== "string" || !/\.(svg|png|webp)$/i.test(sprite)) {
+    throw new Error("Invalid ship definition");
+  }
+  const bytes = await assets.readConsumed(source, "assets", sprite);
+  const extension = sprite.split(".").pop().toLowerCase();
+  const url = URL.createObjectURL(new Blob([bytes], {
+    type: extension === "svg" ? "image/svg+xml" : `image/${extension}`,
+  }));
+  try {
+    const image = new Image();
+    image.src = url;
+    await image.decode();
+    return { name, image };
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
 let ownableId;
 let game;
 let loadedGame;
@@ -52,6 +94,12 @@ function ship(x, y, tilt, time, scale = 1) {
   fillShape([[-9, 15], [9, 15], [5, 37], [0, flameLength], [-5, 37]], plume);
   context.shadowBlur = 0;
 
+  const pluginImage = shipPlugins.get(shipSelect.value)?.image;
+  if (pluginImage) {
+    context.drawImage(pluginImage, -44, -33, 88, 59);
+    context.restore();
+    return;
+  }
   const metal = context.createLinearGradient(0, -32, 0, 22);
   metal.addColorStop(0, "#f9f8eb");
   metal.addColorStop(.43, "#a4ced1");
@@ -203,9 +251,10 @@ async function startFlight() {
 window.addEventListener("message", (event) => {
   const message = event.data;
   if (event.source !== window.parent || typeof message?.ownable_id !== "string") return;
-  if (!ownableId && "state" in message) {
+  if ("state" in message && (!ownableId || message.ownable_id === ownableId)) {
     ownableId = message.ownable_id;
     $("start").disabled = false;
+    void installShips(message.state?.ships ?? []);
   }
   if (message.ownable_id !== ownableId || message.type !== "fullscreen_state") return;
   entering = false;

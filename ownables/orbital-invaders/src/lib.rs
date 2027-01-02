@@ -11,10 +11,50 @@ use ownable_std_macros::{
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
+const SHIPS: Item<Vec<Ship>> = Item::new("ships");
 const INFO: Item<OwnableInfo> = Item::new("ownable_info");
 
+#[derive(Deserialize, Serialize)]
+struct Ship {
+    source: String,
+    manifest: String,
+}
+
 #[derive(Serialize)]
-struct WidgetState {}
+struct WidgetState {
+    ships: Vec<Ship>,
+}
+
+#[derive(Deserialize)]
+struct IngestRequest {
+    msg: ShipEvent,
+    mem: IdbStateDump,
+}
+
+#[derive(Deserialize)]
+struct ShipEvent {
+    #[serde(rename = "type")]
+    kind: String,
+    source: ShipSource,
+    attributes: ShipAttributes,
+    files: ShipFiles,
+}
+
+#[derive(Deserialize)]
+struct ShipSource {
+    id: String,
+}
+
+#[derive(Deserialize)]
+struct ShipAttributes {
+    consumable_type: String,
+    ship_manifest: String,
+}
+
+#[derive(Deserialize)]
+struct ShipFiles {
+    assets: Vec<String>,
+}
 
 #[ownables_instantiate_msg]
 #[derive(Deserialize, Serialize, Clone, Debug, PartialEq, JsonSchema)]
@@ -30,7 +70,12 @@ pub enum ExecuteMsg {}
 #[ownables_query_widget_state]
 #[derive(Deserialize, Serialize, Clone, Debug, PartialEq, JsonSchema)]
 #[serde(rename_all = "snake_case")]
-pub enum QueryMsg {}
+pub enum QueryMsg {
+    IsConsumerOf {
+        issuer: Addr,
+        consumable_type: String,
+    },
+}
 
 #[derive(Deserialize)]
 struct InstantiateRequest {
@@ -119,12 +164,49 @@ fn query(input: &[u8]) -> Result<Vec<u8>, HostAbiError> {
             description: Some(env!("CARGO_PKG_DESCRIPTION").into()),
             ..Metadata::default()
         }),
-        QueryMsg::GetWidgetState {} => to_json_binary(&WidgetState {}),
+        QueryMsg::GetWidgetState {} => to_json_binary(&WidgetState {
+            ships: SHIPS
+                .may_load(&deps.storage)
+                .map_err(HostAbiError::from_display)?
+                .unwrap_or_default(),
+        }),
+        QueryMsg::IsConsumerOf {
+            consumable_type, ..
+        } => to_json_binary(&(consumable_type == "orbital_ship")),
     }
     .map_err(HostAbiError::from_display)?;
     cbor_to_vec(&AbiResultPayload {
         result: response.to_vec(),
         mem: None,
+    })
+}
+
+fn ingest(input: &[u8]) -> Result<Vec<u8>, HostAbiError> {
+    let IngestRequest { msg: event, mem } = cbor_from_slice(input)?;
+    if event.kind != "consume"
+        || event.attributes.consumable_type != "orbital_ship"
+        || !event.files.assets.contains(&event.attributes.ship_manifest)
+    {
+        return Err(HostAbiError::from_display("Invalid ship plugin"));
+    }
+    let mut deps = load_owned_deps(Some(mem));
+    let mut ships = SHIPS
+        .may_load(&deps.storage)
+        .map_err(HostAbiError::from_display)?
+        .unwrap_or_default();
+    if ships.iter().any(|ship| ship.source == event.source.id) {
+        return Err(HostAbiError::from_display("Ship plugin already installed"));
+    }
+    ships.push(Ship {
+        source: event.source.id,
+        manifest: event.attributes.ship_manifest,
+    });
+    SHIPS
+        .save(&mut deps.storage, &ships)
+        .map_err(HostAbiError::from_display)?;
+    cbor_to_vec(&AbiResultPayload {
+        result: cbor_to_vec(&AbiResponse::from(Response::<cosmwasm_std::Empty>::new()))?,
+        mem: Some(IdbStateDump::from(deps.storage)),
     })
 }
 
@@ -139,6 +221,6 @@ ownable_host_abi_v1!(
     execute = execute,
     query = query,
     register = unsupported_event,
-    ingest = unsupported_event,
+    ingest = ingest,
     encode_public_event = unsupported_event,
 );

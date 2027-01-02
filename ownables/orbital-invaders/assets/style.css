@@ -36,6 +36,14 @@ button:disabled { opacity: .63; cursor: wait; }
 .orbit::after { content: ""; position: absolute; width: 7px; height: 7px; border-radius: 50%; right: 2px; top: 0; background: var(--glow); box-shadow: 0 0 14px var(--glow); }
 h1 { font-size: clamp(35px, 13vw, 100px); letter-spacing: .015em; }
 .start-screen p, .result p { color: #dfc5c0; font-size: clamp(12px, 3.2vw, 16px); margin: 16px 0 24px; }
+#ship-selector {
+  display: flex; align-items: center; gap: .5rem; margin-bottom: .85rem;
+  color: #ffebcb; font-size: .9rem;
+}
+#ship {
+  border: 1px solid #efae8b; border-radius: .35rem; padding: .3rem .5rem;
+  color: #ffebcb; background: #171326; font: inherit;
+}
 .start-screen #status { position: absolute; bottom: 3%; inset-inline: 5%; margin: 0; font-size: 13px; }
 .play { width: 10px; height: 11px; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }
 .flight {

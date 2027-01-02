@@ -13,3 +13,20 @@ Feature: Orbital Invaders
     When I switch to a portrait viewport
     And I start Orbital Invaders
     Then Orbital Invaders asks me to rotate
+
+  Scenario: Select a ship installed through consumption
+    Given I record widget asset reads
+    And I'm on the homepage
+    When I issue Orbital Invaders
+    Then the Orbital Invaders start button is ready
+    And Orbital Invaders offers only the base ship
+    When I click button "Issue an Ownable Create a new ownable from a package"
+    And I click button "Solar Lance A ship expansion for Orbital Invaders"
+    And I click button "Use Item"
+    Then the page contains text "Select which Ownable should consume this"
+    When I click button "Orbital Invaders"
+    Then text "Consumed" within `main span.line-through` is visible
+    When I click button "Orbital Invaders"
+    Then Orbital Invaders offers the base ship and Solar Lance
+    When I select Solar Lance and start Orbital Invaders
+    Then Orbital Invaders draws the selected ship plugin
